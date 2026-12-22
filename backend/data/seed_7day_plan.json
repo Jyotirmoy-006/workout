@@ -1,0 +1,742 @@
+{
+  "program_name": "MattePosture 12:30 Winter Indoor Cycle",
+  "version": "1.0.0",
+  "constraints": {
+    "zero_equipment": true,
+    "zero_running_jumping": true,
+    "floor_space_footprint": "2.0m x 1.5m",
+    "schedule_window": "12:30 PM Pre-Bath / Pre-Lunch",
+    "duration_target_minutes": "30-40"
+  },
+  "days": [
+    {
+      "day_number": 1,
+      "title": "Thoracic Reset & Posterior Chain Primer",
+      "focus": "Unstick winter desk posture & wake up glutes without impact",
+      "warmup_exercises": [
+        {
+          "exercise_id": "wu-neck-scap",
+          "name": "Seated Cervical Chin Tucks & Scapular Rolls",
+          "block": "warmup",
+          "duration_sec": 150,
+          "sets": 1,
+          "target_region": "neck",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Sit tall cross-legged or on heels inside your 2m x 1.5m mat space with hands resting on thighs.",
+            "execution": "Glide your chin horizontally back to lengthen the back of your neck, hold 2 seconds, then trace slow backward shoulder circles.",
+            "breathing_cue": "Inhale through the nose as shoulders lift; long 4-second exhale as blades glide down.",
+            "common_mistake": "Tilting the chin upward or shrugging ears toward the ceiling."
+          }
+        },
+        {
+          "exercise_id": "wu-cat-cow",
+          "name": "Slow Tempo Cat-Cow Spinal Wave",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 10,
+          "sets": 1,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Come to hands and knees with wrists under shoulders and knees under hips.",
+            "execution": "Articulate one vertebra at a time from tailbone to crown, pausing 2 seconds at peak flexion and gentle extension.",
+            "breathing_cue": "Inhale gently as chest opens forward; exhale fully while pressing floor away into cat arch.",
+            "common_mistake": "Collapsing into the lower back instead of moving through the mid-thoracic spine."
+          }
+        }
+      ],
+      "main_exercises": [
+        {
+          "exercise_id": "d1-glute-bridge",
+          "name": "Paused Floor Glute Bridge",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 12,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie supine with knees bent, feet hip-width apart and heels 20 cm from glutes.",
+            "execution": "Tuck pelvis slightly, drive through whole feet to lift hips until knees-hips-shoulders align, hold 3 seconds at top.",
+            "breathing_cue": "Exhale steadily as you lift; inhale slowly during the 3-second lowering phase.",
+            "common_mistake": "Flaring the ribcage and arching the lumbar spine instead of squeezing glutes."
+          }
+        },
+        {
+          "exercise_id": "d1-wall-angel",
+          "name": "Floor Angel Thoracic Reach",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "shoulders",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Lie on your back with knees bent so your lower back stays flat against the mat; arms in a goal-post shape.",
+            "execution": "Slide forearms slowly overhead without letting wrists or lower ribs lift off the floor.",
+            "breathing_cue": "Exhale slowly through pursed lips as arms slide overhead to keep ribs anchored.",
+            "common_mistake": "Forcing hands higher while popping the mid-back off the mat."
+          }
+        },
+        {
+          "exercise_id": "d1-bird-dog",
+          "name": "Controlled Quadruped Bird-Dog",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Start in a square tabletop position with core lightly braced.",
+            "execution": "Extend opposite arm forward and heel straight back to hip height; pause 2 seconds before returning.",
+            "breathing_cue": "Exhale as limbs reach long; inhale on return to tabletop.",
+            "common_mistake": "Swinging the leg above hip level or twisting the pelvis toward the ceiling."
+          }
+        },
+        {
+          "exercise_id": "d1-box-squat",
+          "name": "Tempo Bodyweight Squat Hold",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand in place with feet shoulder-width apart and arms counterbalanced forward.",
+            "execution": "Lower for 3 seconds to comfortable depth, pause 2 seconds with chest tall, then stand smoothly.",
+            "breathing_cue": "Inhale on the slow descent; exhale smoothly while standing.",
+            "common_mistake": "Letting knees cave inward or lifting heels off the floor."
+          }
+        }
+      ]
+    },
+    {
+      "day_number": 2,
+      "title": "Hip Girdle Decompression & Core Brace",
+      "focus": "Counteract prolonged sitting with tight-space hip & deep core control",
+      "warmup_exercises": [
+        {
+          "exercise_id": "wu-pelvic-clock",
+          "name": "Supine Pelvic Clock Tilts",
+          "block": "warmup",
+          "duration_sec": 150,
+          "reps": 12,
+          "sets": 1,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie on your back with knees bent and feet planted comfortably.",
+            "execution": "Gently rock pelvis toward 12 o'clock (flat back) and 6 o'clock (soft arch) in tiny pain-free arcs.",
+            "breathing_cue": "Exhale as lower back flattens toward the floor; inhale on gentle release.",
+            "common_mistake": "Pushing aggressively with the feet instead of initiating from the pelvis."
+          }
+        },
+        {
+          "exercise_id": "wu-ankle-calf",
+          "name": "Kneeling Ankle Dorsiflexion Rocks",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 10,
+          "sets": 1,
+          "target_region": "calves",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Half-kneel on your mat with front foot flat directly below the knee.",
+            "execution": "Glide front knee forward over toes while keeping heel pinned down, pause 2 seconds, then glide back.",
+            "breathing_cue": "Exhale into the ankle stretch; inhale as you ease back.",
+            "common_mistake": "Allowing the front heel to peel up off the mat."
+          }
+        }
+      ],
+      "main_exercises": [
+        {
+          "exercise_id": "d2-dead-bug",
+          "name": "Slow Tempo Dead Bug March",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 12,
+          "sets": 3,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie on back, shins parallel to ceiling, arms pointing straight up.",
+            "execution": "Lower one heel toward the floor and opposite arm overhead while keeping lumbar pinned to the mat.",
+            "breathing_cue": "Slow 4-second exhale as leg lowers; inhale smoothly back to center.",
+            "common_mistake": "Dropping both legs or losing lower-back contact with the mat."
+          }
+        },
+        {
+          "exercise_id": "d2-clamshell",
+          "name": "Side-Lying Isometric Clamshell",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 12,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Lie on your side along the mat length with hips stacked and knees bent 45 degrees.",
+            "execution": "Open top knee smoothly without rolling hips backward; hold 2 seconds at top.",
+            "breathing_cue": "Exhale as knee lifts; inhale while lowering with control.",
+            "common_mistake": "Rolling the top hip backward to fake extra range."
+          }
+        },
+        {
+          "exercise_id": "d2-split-squat",
+          "name": "Static Split-Stance Hinge & Rise",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Take a short split stance on your mat with back heel lifted.",
+            "execution": "Drop back knee vertically 60-80% toward the floor, hold 1 second, press through front midfoot to rise.",
+            "breathing_cue": "Inhale on controlled descent; exhale as you drive upward.",
+            "common_mistake": "Lunging forward past the toes instead of dropping straight down."
+          }
+        },
+        {
+          "exercise_id": "d2-calf-raise",
+          "name": "Slow Eccentric Standing Calf Raise",
+          "block": "main",
+          "duration_sec": 240,
+          "reps": 15,
+          "sets": 3,
+          "target_region": "calves",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand barefoot on the mat with fingertips lightly touching a wall or chair back for balance.",
+            "execution": "Rise onto balls of feet in 1 second, pause 2 seconds at top, lower for 3 full seconds.",
+            "breathing_cue": "Exhale as heels lift; steady nasal inhale during 3-second descent.",
+            "common_mistake": "Bouncing off the floor between repetitions."
+          }
+        }
+      ]
+    },
+    {
+      "day_number": 3,
+      "title": "Upper Back Posture & Shoulder Integrity",
+      "focus": "Open rounded winter shoulders and build scapular endurance",
+      "warmup_exercises": [
+        {
+          "exercise_id": "wu-thread-needle",
+          "name": "Quadruped Thread-the-Needle Reach",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 8,
+          "sets": 1,
+          "target_region": "shoulders",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Begin on hands and knees centered on the mat.",
+            "execution": "Slide one arm under the opposite armpit until shoulder lightly kisses mat, pause 2 breaths, then gently rotate open.",
+            "breathing_cue": "Exhale deeply into the underarm reach; inhale as chest opens.",
+            "common_mistake": "Shifting hips sideways instead of rotating from the upper back."
+          }
+        },
+        {
+          "exercise_id": "wu-wrist-shoulder",
+          "name": "Tabletop Scapular Push-Up Glide",
+          "block": "warmup",
+          "duration_sec": 150,
+          "reps": 12,
+          "sets": 1,
+          "target_region": "shoulders",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Hands directly beneath shoulders with elbows locked softly straight.",
+            "execution": "Let chest sink slightly between shoulder blades, then press floor away to widen upper back.",
+            "breathing_cue": "Inhale as blades squeeze gently; exhale as you push floor away.",
+            "common_mistake": "Bending the elbows or dropping the head toward the mat."
+          }
+        }
+      ],
+      "main_exercises": [
+        {
+          "exercise_id": "d3-prone-ytw",
+          "name": "Prone Floor Y-T-W Lift",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 8,
+          "sets": 3,
+          "target_region": "shoulders",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie face down on the mat with forehead resting on a folded sleeve or hovering 2 cm.",
+            "execution": "Raise thumbs smoothly into Y, T, and W positions for 2 seconds each while keeping neck long.",
+            "breathing_cue": "Exhale gently as arms float off the mat; inhale on lower.",
+            "common_mistake": "Cranking the lower back or hiking shoulders into the ears."
+          }
+        },
+        {
+          "exercise_id": "d3-incline-pushup",
+          "name": "Knee-Down Tempo Push-Up",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "shoulders",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Set knees down in a straight plank line from knees to crown, hands slightly wider than shoulders.",
+            "execution": "Lower chest for 3 seconds with elbows angled 45 degrees back, press up smoothly.",
+            "breathing_cue": "Inhale on the descent; exhale on the press.",
+            "common_mistake": "Flaring elbows 90 degrees outward or sagging hips."
+          }
+        },
+        {
+          "exercise_id": "d3-forearm-plank",
+          "name": "Low-Load Forearm Plank Hold",
+          "block": "main",
+          "duration_sec": 300,
+          "sets": 3,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Place forearms parallel on the mat with elbows under shoulders; start from knees or toes.",
+            "execution": "Press forearms firmly down, squeeze glutes lightly, and hold a calm 30-second brace.",
+            "breathing_cue": "Calm 4-second nasal inhales and exhales without breath-holding.",
+            "common_mistake": "Holding breath or letting hips pike up."
+          }
+        },
+        {
+          "exercise_id": "d3-reverse-snow-angel",
+          "name": "Prone Reverse Snow Angel",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "neck",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Lie prone with palms facing down near hips and nose hovering just clear of the mat.",
+            "execution": "Sweep straight arms slowly in wide arcs overhead and back to hips.",
+            "breathing_cue": "Exhale slowly as hands sweep overhead; inhale returning to hips.",
+            "common_mistake": "Staring forward and compressing the back of the neck."
+          }
+        }
+      ]
+    },
+    {
+      "day_number": 4,
+      "title": "Active Mobility Flow & Joint Lubrication",
+      "focus": "Low-RPE restorative day for winter stiffness and lymphatic circulation",
+      "warmup_exercises": [
+        {
+          "exercise_id": "wu-90-90-hip",
+          "name": "Seated 90/90 Gentle Hip Windshield Wipers",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 10,
+          "sets": 1,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Sit on the mat with hands braced behind you and feet wider than hip width.",
+            "execution": "Slowly drop both knees side to side in comfortable winter-safe arcs.",
+            "breathing_cue": "Exhale as knees lower to each side; inhale crossing center.",
+            "common_mistake": "Forcing knees to the floor if hips feel tight."
+          }
+        },
+        {
+          "exercise_id": "wu-thoracic-book",
+          "name": "Side-Lying Open Book Thoracic Rotation",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 8,
+          "sets": 1,
+          "target_region": "shoulders",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie on your side with knees tucked to 90 degrees and stacked palms extended forward.",
+            "execution": "Trace top arm overhead and open chest toward the ceiling while keeping knees glued together.",
+            "breathing_cue": "Inhale to prepare; long exhale as ribcage rotates open.",
+            "common_mistake": "Letting top knee lift off bottom knee."
+          }
+        }
+      ],
+      "main_exercises": [
+        {
+          "exercise_id": "d4-world-greatest",
+          "name": "Half-Kneeling Hip & Thoracic Reach",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 8,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Step into a compact half-kneeling lunge inside your mat perimeter.",
+            "execution": "Tuck back glute, glide gently forward, and rotate inside hand smoothly upward.",
+            "breathing_cue": "Exhale into the upward thoracic reach; inhale returning hand down.",
+            "common_mistake": "Over-arching the lower back instead of tucking the tailbone."
+          }
+        },
+        {
+          "exercise_id": "d4-inchworm-walkout",
+          "name": "Mat-Length Slow Inchworm Hold",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 8,
+          "sets": 3,
+          "target_region": "calves",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand at the back edge of your 2m mat with knees softly unlocked.",
+            "execution": "Hinge at hips, walk hands calmly to a high plank for 2 seconds, then walk hands back to feet.",
+            "breathing_cue": "Exhale while walking hands out; inhale while walking back.",
+            "common_mistake": "Rushing through the hinge with locked knees."
+          }
+        },
+        {
+          "exercise_id": "d4-bear-hover",
+          "name": "Quadruped Bear Knee Hover",
+          "block": "main",
+          "duration_sec": 300,
+          "sets": 3,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Hands under shoulders, knees under hips, toes tucked into the mat.",
+            "execution": "Lift both knees 2 cm off the floor and hold steady for 20 seconds without shifting spine.",
+            "breathing_cue": "Smooth belly-to-ribcage breaths throughout the 20-second hover.",
+            "common_mistake": "Hiking knees too high and rounding the back."
+          }
+        },
+        {
+          "exercise_id": "d4-seated-twist",
+          "name": "Seated Spine & Neck Reset Flow",
+          "block": "main",
+          "duration_sec": 240,
+          "reps": 8,
+          "sets": 2,
+          "target_region": "neck",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Sit tall with legs extended or comfortably bent.",
+            "execution": "Lengthen crown upward, rotate torso gently right and left, pausing 3 seconds per side.",
+            "breathing_cue": "Inhale to grow taller; exhale to rotate smoothly.",
+            "common_mistake": "Yanking the neck faster than the ribcage rotates."
+          }
+        }
+      ]
+    },
+    {
+      "day_number": 5,
+      "title": "Single-Leg Stability & Lower Back Armor",
+      "focus": "Build hip symmetry and ankle resilience in zero square footage",
+      "warmup_exercises": [
+        {
+          "exercise_id": "wu-cat-cow-d5",
+          "name": "Segmental Spinal Roll-Down & Cat-Cow",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 10,
+          "sets": 1,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand tall on your mat then transition to hands and knees.",
+            "execution": "Move deliberately through gentle spinal flexion and extension.",
+            "breathing_cue": "Inhale smoothly into the ribs; exhale through the mouth to soften tension.",
+            "common_mistake": "Rushing repetitions before winter joints warm up."
+          }
+        },
+        {
+          "exercise_id": "wu-march-balance",
+          "name": "Slow In-Place Balance March",
+          "block": "warmup",
+          "duration_sec": 150,
+          "reps": 12,
+          "sets": 1,
+          "target_region": "calves",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Stand centered on your mat with eyes fixed on a calm point ahead.",
+            "execution": "Lift one knee to hip height, hold 2 full seconds without wobbling, switch sides.",
+            "breathing_cue": "Exhale softly as knee rises; keep shoulders relaxed.",
+            "common_mistake": "Leaning torso backward to lift the knee."
+          }
+        }
+      ],
+      "main_exercises": [
+        {
+          "exercise_id": "d5-single-bridge",
+          "name": "Single-Leg Assisted Glute Bridge",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie on back, one foot planted, opposite heel lightly resting on mat or knee.",
+            "execution": "Drive through the working heel to lift pelvis evenly, pause 2 seconds, lower slowly.",
+            "breathing_cue": "Exhale on lift; inhale during controlled descent.",
+            "common_mistake": "Dropping one side of the pelvis toward the floor."
+          }
+        },
+        {
+          "exercise_id": "d5-good-morning",
+          "name": "Hands-Behind-Head Posture Hip Hinge",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 12,
+          "sets": 3,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand hip-width apart with fingertips resting behind ears and elbows wide.",
+            "execution": "Push hips straight back while keeping spine long until hamstrings feel a gentle stretch, then stand.",
+            "breathing_cue": "Inhale while hinging back; exhale cleanly as hips drive forward.",
+            "common_mistake": "Rounding the upper back or pulling forward on the neck."
+          }
+        },
+        {
+          "exercise_id": "d5-side-plank",
+          "name": "Knee-Supported Side Plank Hold",
+          "block": "main",
+          "duration_sec": 300,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Prop on forearm with knees bent 90 degrees stacked behind you.",
+            "execution": "Lift hips until torso and thighs form a clean line, hold 25 seconds per side.",
+            "breathing_cue": "Steady nasal inhales and exhales; keep top shoulder stacked.",
+            "common_mistake": "Collapsing into the bottom shoulder joint."
+          }
+        },
+        {
+          "exercise_id": "d5-soleus-hold",
+          "name": "Bent-Knee Isometric Calf Squat Hold",
+          "block": "main",
+          "duration_sec": 300,
+          "sets": 3,
+          "target_region": "calves",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand near a wall for light balance with knees bent 20 degrees.",
+            "execution": "Lift heels 3 cm off the mat while keeping knees bent; hold 25 seconds per set.",
+            "breathing_cue": "Relax jaw and exhale steadily during the hold.",
+            "common_mistake": "Straightening knees during the isometric hold."
+          }
+        }
+      ]
+    },
+    {
+      "day_number": 6,
+      "title": "Full-Body Posture Integration",
+      "focus": "Combine upper-back posture, hip control, and steady nasal breathing",
+      "warmup_exercises": [
+        {
+          "exercise_id": "wu-neck-thoracic-d6",
+          "name": "Seated Neck Circles & Ribcage Shifts",
+          "block": "warmup",
+          "duration_sec": 150,
+          "reps": 8,
+          "sets": 1,
+          "target_region": "neck",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Sit upright on the mat with hands resting gently on ribs.",
+            "execution": "Perform slow half-moon chin sweeps across the collarbone, then glide ribs gently side to side.",
+            "breathing_cue": "Slow 4-second exhale per half-circle.",
+            "common_mistake": "Rolling the head sharply backward."
+          }
+        },
+        {
+          "exercise_id": "wu-hip-circles",
+          "name": "Quadruped Hip CARs (Controlled Circles)",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 6,
+          "sets": 1,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Start in a braced tabletop position on your mat.",
+            "execution": "Trace slow, tight circles with one bent knee without twisting your lower back.",
+            "breathing_cue": "Continuous calm nasal breathing throughout the circle.",
+            "common_mistake": "Collapsing elbows or rushing the back half of the circle."
+          }
+        }
+      ],
+      "main_exercises": [
+        {
+          "exercise_id": "d6-plank-shoulder-tap",
+          "name": "Slow Knee-Plank Anti-Rotation Tap",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 12,
+          "sets": 3,
+          "target_region": "shoulders",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Set up in a straight knee plank with knees slightly wider than hips.",
+            "execution": "Tap opposite shoulder for 2 full seconds without letting hips sway.",
+            "breathing_cue": "Exhale quietly on each tap; inhale as hand returns.",
+            "common_mistake": "Rocking hips side-to-side like a pendulum."
+          }
+        },
+        {
+          "exercise_id": "d6-reverse-lunge",
+          "name": "Short-Step Tempo Reverse Lunge",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand near the front edge of your mat.",
+            "execution": "Step back gently within the mat, lower 3 seconds, pause 1 second, press through front foot.",
+            "breathing_cue": "Inhale on step back; exhale while standing tall.",
+            "common_mistake": "Crashing the back knee onto the floor."
+          }
+        },
+        {
+          "exercise_id": "d6-superman-hold",
+          "name": "Low-Amplitude Prone Back Extension Hold",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie face down with hands lightly by your temples and toes touching the mat.",
+            "execution": "Lift chest 4-5 cm off the mat while keeping feet down; hold 3 seconds.",
+            "breathing_cue": "Inhale lightly before lift; exhale steadily on the 3-second hold.",
+            "common_mistake": "Hyperextending the neck or kicking feet up."
+          }
+        },
+        {
+          "exercise_id": "d6-seated-row-iso",
+          "name": "Mat Towel-Free Isometric Elbow Press",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 8,
+          "sets": 3,
+          "target_region": "shoulders",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie on your back with knees bent and upper arms tucked beside your ribs, elbows bent 90 degrees.",
+            "execution": "Drive backs of arms gently into the floor to open chest and squeeze shoulder blades; hold 5 seconds.",
+            "breathing_cue": "Exhale while pressing elbows down; keep ribcage soft.",
+            "common_mistake": "Arching lower back off the floor to create force."
+          }
+        }
+      ]
+    },
+    {
+      "day_number": 7,
+      "title": "Sunday Winter Decompression & Posture Check",
+      "focus": "Gentle joint restoration, breath-led posture alignment, and pre-lunch reset",
+      "warmup_exercises": [
+        {
+          "exercise_id": "wu-diaphragm-d7",
+          "name": "Supine 90/90 Diaphragmatic Rib Reset",
+          "block": "warmup",
+          "duration_sec": 180,
+          "reps": 8,
+          "sets": 1,
+          "target_region": "lower_back",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Lie on your back with knees bent and palms resting on lower side ribs.",
+            "execution": "Inhale laterally into your hands for 4 seconds, exhale smoothly for 6 seconds.",
+            "breathing_cue": "360-degree rib expansion on inhale; soft rib drop on exhale.",
+            "common_mistake": "Heaving the upper chest and shoulders upward."
+          }
+        },
+        {
+          "exercise_id": "wu-calf-neck-d7",
+          "name": "Seated Ankle & Neck Unwind",
+          "block": "warmup",
+          "duration_sec": 150,
+          "reps": 10,
+          "sets": 1,
+          "target_region": "calves",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Sit tall with legs extended on the mat.",
+            "execution": "Trace slow ankle circles while keeping chin tucked softly back.",
+            "breathing_cue": "Unhurried 4-second nasal inhales and exhales.",
+            "common_mistake": "Slumping into the lower back while sitting."
+          }
+        }
+      ],
+      "main_exercises": [
+        {
+          "exercise_id": "d7-wall-sit-light",
+          "name": "Gentle Isometric Posture Squat Hold",
+          "block": "main",
+          "duration_sec": 300,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Stand or lean lightly against a wall inside your room with feet forward.",
+            "execution": "Hold a comfortable shallow squat (30-45 degrees) with spine tall for 30 seconds.",
+            "breathing_cue": "Steady nasal breathing; keep shoulders relaxed down.",
+            "common_mistake": "Dropping too deep when winter stamina is low."
+          }
+        },
+        {
+          "exercise_id": "d7-scap-slides",
+          "name": "Seated Scapular Elevation & Depression",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 12,
+          "sets": 3,
+          "target_region": "neck",
+          "pose_view_mode": "front",
+          "steps": {
+            "setup": "Sit tall on the mat with arms hanging relaxed by sides.",
+            "execution": "Shrug softly for 1 second then glide shoulder blades smoothly down into back pockets for 3 seconds.",
+            "breathing_cue": "Inhale gently on lift; long exhale as blades glide down.",
+            "common_mistake": "Thrusting the head forward when depressing shoulders."
+          }
+        },
+        {
+          "exercise_id": "d7-bridge-march",
+          "name": "Glute Bridge Alternating Heel Lift",
+          "block": "main",
+          "duration_sec": 360,
+          "reps": 10,
+          "sets": 3,
+          "target_region": "hip_girdle",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "Hold a moderate glute bridge on your mat.",
+            "execution": "Slowly unweight one foot 2 cm off the mat without letting pelvis tilt, alternate calmly.",
+            "breathing_cue": "Exhale softly on each lift; inhale as foot settles.",
+            "common_mistake": "Lifting foot too high and twisting the lower back."
+          }
+        },
+        {
+          "exercise_id": "d7-calf-stretch-flow",
+          "name": "Slow Bear-to-Downward Calf Pedal",
+          "block": "main",
+          "duration_sec": 300,
+          "reps": 12,
+          "sets": 2,
+          "target_region": "calves",
+          "pose_view_mode": "side",
+          "steps": {
+            "setup": "From tabletop, tuck toes and lift hips gently into a soft bent-knee A-frame.",
+            "execution": "Alternately press one heel calmly toward the mat for 3 seconds while bending the opposite knee.",
+            "breathing_cue": "Exhale into each heel press; keep neck relaxed.",
+            "common_mistake": "Forcing straight knees before hamstrings and calves warm up."
+          }
+        }
+      ]
+    }
+  ]
+}

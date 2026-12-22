@@ -1,0 +1,10 @@
+.env
+.vercel
+*.db
+*.sqlite3
+__pycache__/
+*.pyc
+.pytest_cache/
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
