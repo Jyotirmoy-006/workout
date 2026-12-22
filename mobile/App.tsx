@@ -6,7 +6,7 @@ import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { TodayPlanScreen } from './src/screens/TodayPlanScreen';
 import { WorkoutPlayerScreen } from './src/screens/WorkoutPlayerScreen';
 import { useWorkoutStore, WorkoutProvider } from './src/store/workoutStore';
-import { COLORS, RADII, SPACING } from './src/theme/tokens';
+import { COLORS, EDITORIAL, RADII, SPACING } from './src/theme/tokens';
 
 type TabScreen = 'today' | 'player' | 'diff';
 
@@ -16,10 +16,10 @@ const AppShell: React.FC = () => {
 
   if (!hydrated) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar style="light" />
+      <SafeAreaView style={styles.onboardingSafeArea}>
+        <StatusBar style="dark" />
         <View style={styles.loadingWrap}>
-          <Text style={styles.loadingText}>Initializing MattePosture...</Text>
+          <Text style={styles.loadingText}>Preparing MattePosture Studio...</Text>
         </View>
       </SafeAreaView>
     );
@@ -28,8 +28,8 @@ const AppShell: React.FC = () => {
   // Gate all session screens behind Fresh Setup / Onboarding until user configures a plan
   if (!onboardingCompleted || !currentPlan) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar style="light" />
+      <SafeAreaView style={styles.onboardingSafeArea}>
+        <StatusBar style="dark" />
         <OnboardingScreen />
       </SafeAreaView>
     );
@@ -91,8 +91,9 @@ export default function App() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.canvas },
+  onboardingSafeArea: { flex: 1, backgroundColor: EDITORIAL.linen },
   loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  loadingText: { color: COLORS.textSecondary, fontSize: 14, fontWeight: '600' },
+  loadingText: { color: EDITORIAL.inkSecondary, fontSize: 14, fontWeight: '600' },
   navBar: {
     flexDirection: 'row',
     gap: 8,
