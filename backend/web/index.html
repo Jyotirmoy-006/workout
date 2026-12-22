@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MattePosture — Offline-First Mobility &amp; Posture</title>
+  <style>
+    :root {
+      --canvas: #0B0F12;
+      --card: #131A20;
+      --panel: #1B242C;
+      --hairline: rgba(180, 205, 215, 0.14);
+      --rim-top: rgba(236, 242, 245, 0.10);
+      --text-primary: #ECF2F5;
+      --text-secondary: #9AAAB5;
+      --text-muted: #687884;
+      --teal: #2A9D8F;
+      --sage: #3D6B5E;
+      --amber: #D99B26;
+      --terracotta: #C95D4B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--canvas);
+      color: var(--text-primary);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .shell { max-width: 980px; margin: 0 auto; padding: 18px 16px 56px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--hairline); border-top-color: var(--rim-top);
+      border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.42);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--teal);
+      box-shadow: 0 0 0 4px rgba(42, 157, 143, 0.16);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.4px; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel); color: var(--text-secondary);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--text-primary); border-color: var(--teal);
+      background: rgba(42, 157, 143, 0.16);
+    }
+
+    .status-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--sage);
+      background: var(--panel); color: var(--text-secondary);
+    }
+    .pill-btn {
+      cursor: pointer; border-color: var(--terracotta); color: var(--terracotta);
+      background: rgba(201, 93, 75, 0.12);
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--hairline); border-top-color: var(--rim-top);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.36);
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--hairline); border-top-color: var(--rim-top);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+
+    .kicker {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.1px;
+      text-transform: uppercase; color: var(--teal); margin-bottom: 4px;
+    }
+    .h1 { font-size: 21px; font-weight: 700; letter-spacing: 0.2px; margin-bottom: 4px; }
+    .h2 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .muted { font-size: 12px; color: var(--text-secondary); }
+    .label {
+      display: block; font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--text-muted); margin: 12px 0 6px;
+    }
+
+    .input {
+      width: 100%; background: var(--panel); color: var(--text-primary);
+      border: 1px solid var(--hairline); border-radius: 10px;
+      padding: 10px 12px; font-size: 13px; outline: none;
+    }
+    .input:focus { border-color: var(--teal); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      background: var(--panel); color: var(--text-primary);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.teal { border-color: var(--teal); background: rgba(42, 157, 143, 0.2); }
+    .chip.amber { border-color: var(--amber); background: rgba(217, 155, 38, 0.2); }
+    .chip.sage { border-color: var(--sage); background: rgba(61, 107, 94, 0.26); }
+
+    .diff-strip {
+      background: var(--panel); border: 1px solid var(--hairline); border-top-color: var(--rim-top);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 14px;
+    }
+    .diff-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--hairline);
+      font-size: 11px; font-weight: 600; background: var(--card); color: var(--text-muted);
+    }
+    .diff-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+    .diff-badge.active.carried { border-color: var(--amber); background: rgba(217,155,38,0.15); color: var(--text-primary); }
+    .diff-badge.active.carried .dot { background: var(--amber); }
+    .diff-badge.active.swapped { border-color: var(--teal); background: rgba(42,157,143,0.16); color: var(--text-primary); }
+    .diff-badge.active.swapped .dot { background: var(--teal); }
+    .diff-badge.active.warmup { border-color: var(--sage); background: rgba(61,107,94,0.24); color: var(--text-primary); }
+    .diff-badge.active.warmup .dot { background: var(--sage); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn {
+      border: 1px solid var(--hairline); border-radius: 12px; padding: 11px 16px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--teal); color: var(--canvas); border-color: var(--teal); flex: 1; }
+    .btn-secondary { background: var(--panel); color: var(--text-primary); flex: 1; }
+    .btn-sage { background: var(--panel); color: var(--text-primary); border-color: var(--sage); width: 100%; }
+    .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
+
+    .ex-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 10px 0; border-top: 1px solid var(--hairline);
+    }
+    .ex-name { font-size: 14px; font-weight: 600; }
+    .ex-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .diff-note { font-size: 11px; color: var(--amber); margin-top: 3px; }
+
+    .day-pills { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0; }
+    .day-pill {
+      padding: 7px 4px; border-radius: 8px; border: 1px solid var(--hairline);
+      background: var(--panel); color: var(--text-secondary); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .day-pill.active { border-color: var(--teal); background: rgba(42,157,143,0.18); color: var(--text-primary); }
+
+    .trend-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .trend-node {
+      min-width: 72px; flex: 1; background: var(--card); border: 1px solid var(--hairline);
+      border-radius: 10px; padding: 8px; text-align: center;
+    }
+
+    .clock { font-size: 46px; font-weight: 700; text-align: center; margin: 8px 0; }
+    .step-card {
+      background: var(--card); border: 1px solid var(--hairline); border-radius: 12px;
+      padding: 11px 12px; margin-bottom: 8px;
+    }
+    .step-card.alert { border-color: var(--terracotta); }
+
+    .bath-box {
+      background: var(--panel); border: 1px solid var(--sage); border-radius: 10px;
+      padding: 10px 12px; font-size: 12px; margin-top: 10px;
+    }
+    .err-box {
+      background: rgba(201, 93, 75, 0.14); border: 1px solid var(--terracotta);
+      color: var(--terracotta); border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 9, 12, 0.85);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--hairline); border-top-color: var(--rim-top);
+      border-radius: 18px; padding: 18px;
+    }
+    .hidden { display: none !important; }
+    video { width: 100%; max-height: 220px; border-radius: 10px; background: #000; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <div class="brand-title">MattePosture</div>
+          <div class="brand-sub" id="apiMeta">Connecting to FastAPI...</div>
+        </div>
+      </div>
+      <div class="tabs hidden" id="mainTabs">
+        <button class="tab-btn active" data-tab="today">Today Plan</button>
+        <button class="tab-btn" data-tab="player">Guided Player</button>
+        <button class="tab-btn" data-tab="diff">Next-Day Diff</button>
+      </div>
+      <div class="status-row">
+        <span class="pill" id="syncPill">SYNCING</span>
+        <a href="/docs" target="_blank" class="pill" style="text-decoration:none;">API Docs</a>
+        <button class="pill pill-btn hidden" id="resetBtn">Reset / Start Fresh</button>
+      </div>
+    </header>
+
+    <!-- ONBOARDING VIEW (STRICT FRESH START) -->
+    <section id="onboardingView" class="hidden">
+      <div class="card">
+        <div class="kicker">FRESH START · ZERO PRE-FILLED DEFAULTS</div>
+        <h1 class="h1">Configure Your Indoor Posture Routine</h1>
+        <p class="muted">No active workout, city coordinates, or soreness assumptions are pre-loaded. Configure your own schedule and space below.</p>
+
+        <div class="grid-2">
+          <div>
+            <label class="label" for="obDuration">Target Session Duration (10–40 min)</label>
+            <input id="obDuration" class="input tabular" type="number" min="10" max="40" placeholder="e.g. 35" />
+          </div>
+          <div>
+            <label class="label" for="obDays">Days Per Week (1–7)</label>
+            <input id="obDays" class="input tabular" type="number" min="1" max="7" placeholder="e.g. 5" />
+          </div>
+          <div>
+            <label class="label" for="obWindow">Preferred Time Window</label>
+            <input id="obWindow" class="input" type="text" placeholder="e.g. 12:30 PM Pre-Bath / Pre-Lunch" />
+          </div>
+          <div>
+            <label class="label" for="obSpace">Floor Space Limit</label>
+            <input id="obSpace" class="input" type="text" placeholder="e.g. 2.0m x 1.5m" />
+          </div>
+          <div>
+            <label class="label" for="obEquipment">Equipment Available</label>
+            <input id="obEquipment" class="input" type="text" placeholder="e.g. None (Floor Mat Only)" />
+          </div>
+          <div>
+            <label class="label" for="obThreshold">Cold Weather Warm-Up Threshold (°C)</label>
+            <input id="obThreshold" class="input tabular" type="number" min="-10" max="30" placeholder="e.g. 16 or 18" />
+          </div>
+        </div>
+
+        <label class="label">Goals (Select One or More)</label>
+        <div class="chips" id="goalChips"></div>
+
+        <label class="label">Adaptation Provider</label>
+        <div class="chips" id="llmChips"></div>
+
+        <div id="obError" class="err-box hidden"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnStartCustom">Create Custom Baseline Plan</button>
+          <button class="btn btn-secondary" id="btnStartTemplate">Apply Optional 7-Day Posture Template</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TODAY PLAN VIEW -->
+    <section id="todayView" class="hidden">
+      <div id="todayDiffStrip"></div>
+      <div id="todayContent"></div>
+    </section>
+
+    <!-- GUIDED PLAYER VIEW -->
+    <section id="playerView" class="hidden">
+      <div id="playerDiffStrip"></div>
+      <div id="playerContent"></div>
+    </section>
+
+    <!-- NEXT-DAY DIFF VIEW -->
+    <section id="diffView" class="hidden">
+      <div id="diffDiffStrip"></div>
+      <div id="diffContent"></div>
+    </section>
+  </div>
+
+  <!-- FEEDBACK MODAL (ZERO PRE-FILLED DEFAULTS) -->
+  <div class="modal-backdrop" id="feedbackModal">
+    <div class="modal-sheet">
+      <div class="kicker">PRE / POST SESSION FEEDBACK</div>
+      <h2 class="h2">Log Missed Moves, Stiffness &amp; Recovery</h2>
+      <p class="muted">Zero defaults pre-selected. Your inputs drive tomorrow&apos;s carried-forward moves and mandatory post-workout swap.</p>
+      <div id="modalDiffStrip" style="margin-top:10px;"></div>
+
+      <label class="label">Post-Session Stiffness / Muscle Flags</label>
+      <div class="chips" id="fbFlags"></div>
+
+      <label class="label">Missed Main Exercises &amp; Reason</label>
+      <div id="fbMissedList"></div>
+
+      <label class="label">Stamina RPE (1 Easy – 5 Exhausted)</label>
+      <div class="chips" id="fbRpe"></div>
+
+      <label class="label">Completion Ratio</label>
+      <div class="chips" id="fbCompletion"></div>
+
+      <div class="panel" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:13px;font-weight:600;">Warm Bath / Shower Taken?</div>
+          <div class="muted">Calibrates post-session recovery guidance</div>
+        </div>
+        <button class="chip" id="fbBathToggle">No</button>
+      </div>
+
+      <div id="fbError" class="err-box hidden"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="fbCancel">Cancel</button>
+        <button class="btn btn-primary" id="fbSubmit">Generate Next-Day Diff</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT EXERCISE MODAL -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-sheet" style="max-width:460px;">
+      <div class="kicker">CUSTOMIZE EXERCISE</div>
+      <h2 class="h2">Edit Exercise (Zero Impact Enforced)</h2>
+      <label class="label" for="edName">Exercise Name</label>
+      <input id="edName" class="input" type="text" />
+      <label class="label" for="edDuration">Duration (Seconds, 30–600)</label>
+      <input id="edDuration" class="input tabular" type="number" min="30" max="600" />
+      <label class="label" for="edReps">Reps (Optional)</label>
+      <input id="edReps" class="input tabular" type="number" min="1" max="60" placeholder="Timed hold" />
+      <div id="edError" class="err-box hidden"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="edCancel">Cancel</button>
+        <button class="btn btn-primary" id="edSave">Save Change</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LS_KEY = 'matteposture_web_state_v1';
+    const GOAL_OPTIONS = ['Posture Alignment', 'Winter Mobility', 'Hip Decompression', 'Low-Impact Stamina', 'Upper Back Relief'];
+    const LLM_OPTIONS = [
+      { value: 'none', label: 'Offline Deterministic' },
+      { value: 'auto', label: 'Auto (Free Key)' },
+      { value: 'gemini', label: 'Gemini Flash' },
+      { value: 'groq', label: 'Groq Free' },
+    ];
+    const MUSCLE_FLAGS = [
+      { value: 'hip_girdle', label: 'Hip Girdle' },
+      { value: 'lower_back', label: 'Lower Back' },
+      { value: 'shoulders', label: 'Shoulders' },
+      { value: 'calves', label: 'Calves' },
+      { value: 'neck', label: 'Neck' },
+    ];
+    const MISS_REASONS = [
+      { value: 'too_stiff', label: 'Too Stiff' },
+      { value: 'time_ran_out', label: 'Time Ran Out' },
+      { value: 'space_issue', label: 'Space Issue' },
+      { value: 'form_fatigue', label: 'Form Fatigue' },
+    ];
+    const BANNED_TERMS = ['run', 'running', 'jog', 'jump', 'jumping', 'burpee', 'plyo', 'hop'];
+
+    const state = {
+      configured: false,
+      profile: null,
+      plan: null,
+      nextDay: null,
+      history: { total_sessions: 0, total_mutated_plans: 0, bath_taken_rate: 0, avg_stamina_rpe: null, top_flagged_regions: [], items: [] },
+      activeTab: 'today',
+      selectedGoals: [],
+      selectedLlm: 'none',
+      playerIndex: 0,
+      timerLeft: 0,
+      timerRunning: false,
+      timerId: null,
+      ttsEnabled: true,
+      poseMode: 'side',
+      occluded: false,
+      webcamStream: null,
+      fb: { flags: [], missed: {}, rpe: null, completion: null, bath: false },
+      editing: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({
+          configured: state.configured,
+          profile: state.profile,
+          plan: state.plan,
+          nextDay: state.nextDay,
+          history: state.history,
+        }));
+      } catch {}
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function activeBadges() {
+      if (state.nextDay && state.nextDay.diff_badges) return state.nextDay.diff_badges;
+      return [
+        { label: 'Carried Forward', active: false, reason: 'No missed moves carried forward yet.', affected_items: [] },
+        { label: 'Post-Workout Swapped', active: false, reason: 'Mandatory full-body decompression ready.', affected_items: [] },
+        { label: 'Warm-Up Extended', active: false, reason: 'Standard warm-up active.', affected_items: [] },
+      ];
+    }
+
+    function badgeClass(label) {
+      if (label === 'Carried Forward') return 'carried';
+      if (label === 'Post-Workout Swapped') return 'swapped';
+      return 'warmup';
+    }
+
+    function renderDiffStripHtml(badges) {
+      return `
+        <div class="diff-strip">
+          <div class="label" style="margin:0 0 6px;">SESSION DIFF STATE</div>
+          <div class="chips">
+            ${badges.map(b => `
+              <span class="diff-badge ${b.active ? 'active ' + badgeClass(b.label) : ''}">
+                <span class="dot"></span>${b.label}
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function syncBadges() {
+      const html = renderDiffStripHtml(activeBadges());
+      ['todayDiffStrip', 'playerDiffStrip', 'diffDiffStrip', 'modalDiffStrip'].forEach(id => {
+        const el = $(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
+    function renderView() {
+      $('onboardingView').classList.toggle('hidden', state.configured);
+      $('mainTabs').classList.toggle('hidden', !state.configured);
+      $('resetBtn').classList.toggle('hidden', !state.configured);
+      $('todayView').classList.toggle('hidden', !state.configured || state.activeTab !== 'today');
+      $('playerView').classList.toggle('hidden', !state.configured || state.activeTab !== 'player');
+      $('diffView').classList.toggle('hidden', !state.configured || state.activeTab !== 'diff');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+
+      syncBadges();
+      if (state.configured && state.plan) {
+        renderToday();
+        renderPlayer();
+        renderDiff();
+      }
+    }
+
+    function renderExerciseRow(ex, blockName) {
+      const mins = Math.round((ex.duration_sec / 60) * 10) / 10;
+      const badge = ex.diff_badge
+        ? `<span class="diff-badge active ${badgeClass(ex.diff_badge)}"><span class="dot"></span>${ex.diff_badge}</span>`
+        : '';
+      const editBtn = blockName
+        ? `<button class="btn btn-secondary btn-sm" onclick="openEditModal('${blockName}','${ex.exercise_id}')">Edit</button>`
+        : '';
+      return `
+        <div class="ex-row">
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="ex-name">${ex.name}</span>
+              ${badge}
+            </div>
+            <div class="ex-meta tabular">${mins} min · ${ex.sets} set(s)${ex.reps ? ' · ' + ex.reps + ' reps' : ''} · ${ex.pose_view_mode.toUpperCase()} view</div>
+            ${ex.diff_note ? `<div class="diff-note">${ex.diff_note}</div>` : ''}
+          </div>
+          ${editBtn}
+        </div>
+      `;
+    }
+
+    function renderToday() {
+      const p = state.plan;
+      const h = state.history;
+      const maxCap = Math.min(40, (state.profile && state.profile.target_duration_minutes) || 40);
+      const trendItems = (h.items || []).slice(0, 7).map(it => {
+        const col = !it.stamina_rpe ? 'var(--text-muted)' : it.stamina_rpe >= 4 ? 'var(--terracotta)' : it.stamina_rpe === 3 ? 'var(--amber)' : 'var(--teal)';
+        return `
+          <div class="trend-node">
+            <div class="muted tabular" style="font-weight:700;">D${it.day_number}</div>
+            <div class="tabular" style="color:${col};font-weight:700;font-size:13px;margin:4px 0;">${it.stamina_rpe ? 'RPE ' + it.stamina_rpe : '--'}</div>
+            <div style="font-size:10px;color:${it.bath_taken ? 'var(--sage)' : 'var(--text-muted)'};font-weight:700;">${it.bath_taken ? 'BATH ✓' : 'NO BATH'}</div>
+            <div class="muted" style="font-size:10px;margin-top:2px;">${(it.post_muscle_flags && it.post_muscle_flags[0]) || 'clear'}</div>
+          </div>
+        `;
+      }).join('');
+
+      $('todayContent').innerHTML = `
+        <div class="card">
+          <div class="kicker">DAY ${p.day_number} · ${p.schedule_window || 'CONFIGURED SCHEDULE'}</div>
+          <h1 class="h1">${p.title}</h1>
+          <p class="muted">${p.focus}</p>
+          <div class="day-pills">
+            ${[1,2,3,4,5,6,7].map(d => `<button class="day-pill tabular ${p.day_number === d ? 'active' : ''}" onclick="switchDay(${d})">D${d}</button>`).join('')}
+          </div>
+          <div class="panel grid-3" style="margin-bottom:0;">
+            <div><div class="h2 tabular" style="margin:0;">${p.total_duration_minutes}m</div><div class="muted tabular">Ceiling &lt;=${maxCap}m</div></div>
+            <div><div class="h2" style="margin:0;">${p.floor_space_footprint || 'Floor Mat'}</div><div class="muted">Floor Space</div></div>
+            <div><div class="h2" style="margin:0;">0 Impact</div><div class="muted">No Run / Jump</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="label" style="margin:0;">WEEKLY STIFFNESS &amp; BATH RECOVERY</span>
+            <span class="tabular" style="font-size:12px;color:var(--teal);font-weight:600;">Bath ${Math.round((h.bath_taken_rate || 0) * 100)}%${h.avg_stamina_rpe ? ' · Avg RPE ' + h.avg_stamina_rpe : ''}</span>
+          </div>
+          ${h.items && h.items.length ? `<div class="trend-row">${trendItems}</div>` : `<p class="muted" style="margin-top:8px;">No sessions logged yet. Log session feedback to populate your trend.</p>`}
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h2 class="h2" style="margin:0;">${p.warmup_block.title}</h2>
+            ${p.warmup_block.diff_badge ? `<span class="diff-badge active warmup"><span class="dot"></span>${p.warmup_block.diff_badge}</span>` : ''}
+          </div>
+          ${p.warmup_block.exercises.map(ex => renderExerciseRow(ex, 'warmup')).join('')}
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h2 class="h2" style="margin:0;">${p.main_workout.title}</h2>
+            ${p.main_workout.carried_forward_count > 0 ? `<span class="diff-badge active carried"><span class="dot"></span>Carried Forward</span>` : ''}
+          </div>
+          ${p.main_workout.exercises.map(ex => renderExerciseRow(ex, 'main')).join('')}
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h2 class="h2" style="margin:0;">Mandatory Post-Workout Block</h2>
+            ${p.post_workout_block.diff_badge ? `<span class="diff-badge active swapped"><span class="dot"></span>${p.post_workout_block.diff_badge}</span>` : ''}
+          </div>
+          ${p.post_workout_block.targeted_relief_exercises.length ? `<div class="label">Targeted Relief (5–7 min)</div>${p.post_workout_block.targeted_relief_exercises.map(ex => renderExerciseRow(ex)).join('')}` : ''}
+          <div class="label">Full-Body Decompression</div>
+          ${p.post_workout_block.decompression_exercises.map(ex => renderExerciseRow(ex)).join('')}
+          <div class="bath-box">${p.post_workout_block.bath_recovery_note}</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="setTab('player')">Start Guided Session</button>
+          <button class="btn btn-secondary" onclick="openFeedbackModal()">Log Pre/Post Feedback</button>
+          <button class="btn btn-secondary" onclick="setTab('diff')">View Next-Day Diff</button>
+        </div>
+        ${!(state.profile && state.profile.template_applied) ? `<div class="btn-row"><button class="btn btn-sage" onclick="applyOptionalTemplate(1)">Optional: Load 7-Day Posture Template</button></div>` : ''}
+      `;
+    }
+
+    function timelineExercises() {
+      const p = state.plan;
+      if (!p) return [];
+      return [
+        ...p.warmup_block.exercises,
+        ...p.main_workout.exercises,
+        ...p.post_workout_block.targeted_relief_exercises,
+        ...p.post_workout_block.decompression_exercises,
+      ];
+    }
+
+    function speak(text) {
+      if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.94;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function formatClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderPlayer() {
+      const list = timelineExercises();
+      if (!list.length) return;
+      if (state.playerIndex >= list.length) state.playerIndex = 0;
+      const ex = list[state.playerIndex];
+      if (!state.timerRunning && state.timerLeft <= 0) state.timerLeft = ex.duration_sec;
+
+      const angles = state.poseMode === 'side'
+        ? [{ label: 'Hip Hinge', val: '154.2°', target: '85–178°' }, { label: 'Knee Align', val: '118.6°', target: '80–175°' }, { label: 'Torso Stack', val: '167.4°', target: '135–180°' }]
+        : [{ label: 'L Shoulder', val: '42.1°', target: '15–165°' }, { label: 'R Shoulder', val: '41.8°', target: '15–165°' }, { label: 'Pelvic Knee', val: '168.5°', target: '110–180°' }];
+
+      $('playerContent').innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="kicker tabular" style="margin:0;">STEP ${state.playerIndex + 1} / ${list.length} · ${ex.block.toUpperCase()}</span>
+            ${ex.diff_badge ? `<span class="diff-badge active ${badgeClass(ex.diff_badge)}"><span class="dot"></span>${ex.diff_badge}</span>` : ''}
+          </div>
+          <h1 class="h1" style="margin-top:6px;">${ex.name}</h1>
+          ${ex.diff_note ? `<div class="diff-note">${ex.diff_note}</div>` : ''}
+
+          <div class="panel" style="margin-top:12px;">
+            <div class="clock tabular" id="timerClock">${formatClock(state.timerLeft)}</div>
+            <div class="muted tabular" style="text-align:center;">${state.occluded ? 'PAUSED BY OCCLUSION GUARD' : ex.sets + ' set(s)' + (ex.reps ? ' · ' + ex.reps + ' reps' : '') + ' · ' + (ex.floor_footprint || 'Floor Mat')}</div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-primary" style="flex:0 1 180px;" onclick="toggleTimer()">${state.timerRunning ? 'Pause' : 'Start Voice Timer'}</button>
+              <button class="btn btn-secondary" style="flex:0 1 90px;" onclick="resetTimer()">Reset</button>
+              <button class="btn btn-secondary" style="flex:0 1 100px;" onclick="toggleTts()">${state.ttsEnabled ? 'TTS On' : 'TTS Off'}</button>
+            </div>
+          </div>
+
+          <div class="label">Guided Step Cards</div>
+          <div class="step-card"><div class="label" style="margin:0 0 3px;">1. Setup</div><div style="font-size:13px;">${ex.steps.setup}</div></div>
+          <div class="step-card"><div class="label" style="margin:0 0 3px;">2. Execution</div><div style="font-size:13px;">${ex.steps.execution}</div></div>
+          <div class="step-card"><div class="label" style="margin:0 0 3px;color:var(--teal);">3. Breathing Cue</div><div style="font-size:13px;">${ex.steps.breathing_cue}</div></div>
+          <div class="step-card alert"><div class="label" style="margin:0 0 3px;color:var(--terracotta);">4. Common Mistake</div><div style="font-size:13px;">${ex.steps.common_mistake}</div></div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span class="label" style="margin:0;">ON-DEVICE POSE HUD (LOCAL-ONLY)</span>
+            <span class="pill" style="border-color:var(--sage);color:var(--text-primary);">ZERO VIDEO UPLOAD</span>
+          </div>
+          <div class="chips" style="margin:10px 0;">
+            <button class="chip" onclick="togglePoseMode()">View: ${state.poseMode.toUpperCase()}</button>
+            <button class="chip ${state.occluded ? 'amber' : ''}" onclick="toggleOcclusion()">${state.occluded ? 'Occluded (Paused)' : 'Test Occlusion Pause'}</button>
+            <button class="chip" onclick="toggleWebcam()">${state.webcamStream ? 'Stop Local Webcam' : 'Enable Local Webcam'}</button>
+          </div>
+          ${state.occluded ? `<div class="err-box">OCCLUSION PAUSE ACTIVE — Step cleanly inside mat frame; timer paused.</div>` : `
+            <div class="grid-3">
+              ${angles.map(a => `<div class="step-card" style="margin:0;"><div class="muted">${a.label}</div><div class="h2 tabular" style="color:var(--teal);margin:4px 0;">${a.val}</div><div class="muted tabular" style="font-size:10px;">${a.target}</div></div>`).join('')}
+            </div>
+          `}
+          <video id="localWebcam" autoplay playsinline muted class="${state.webcamStream ? '' : 'hidden'}"></video>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="moveStep(-1)" ${state.playerIndex === 0 ? 'disabled' : ''}>Previous Move</button>
+          <button class="btn btn-primary" onclick="moveStep(1)">${state.playerIndex < list.length - 1 ? 'Next Move' : 'Complete & Log Feedback'}</button>
+        </div>
+      `;
+
+      const vid = $('localWebcam');
+      if (vid && state.webcamStream && vid.srcObject !== state.webcamStream) {
+        vid.srcObject = state.webcamStream;
+      }
+    }
+
+    function renderDiff() {
+      const nd = state.nextDay;
+      if (!nd) {
+        $('diffContent').innerHTML = `
+          <div class="card">
+            <h2 class="h2">No Next-Day Mutation Generated Yet</h2>
+            <p class="muted">Log feedback after a session to generate your carried-forward moves and targeted post-workout swap.</p>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="openFeedbackModal()">Log Pre/Post Feedback</button>
+              <button class="btn btn-secondary" onclick="setTab('today')">Back to Today Plan</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      $('diffContent').innerHTML = `
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 class="h2" style="margin:0;">Day ${nd.target_day_number} Mutated Plan</h2>
+            <span class="pill" style="border-color:var(--teal);color:var(--teal);">${nd.mutation_source.toUpperCase()}</span>
+          </div>
+          <p class="muted tabular" style="margin-top:6px;">Baseline ${nd.baseline_plan.total_duration_minutes}m → Mutated ${nd.mutated_plan.total_duration_minutes}m (Ceiling ${nd.diff_summary.ceiling_enforced_minutes}m)</p>
+          ${nd.llm_note ? `<div style="font-size:12px;color:var(--teal);margin-top:6px;">${nd.llm_note}</div>` : ''}
+        </div>
+
+        <div class="card">
+          <div class="label" style="margin-top:0;">EXPLICIT DIFF BREAKDOWN</div>
+          ${nd.diff_badges.map(b => `
+            <div class="ex-row" style="display:block;">
+              <span class="diff-badge ${b.active ? 'active ' + badgeClass(b.label) : ''}"><span class="dot"></span>${b.label}</span>
+              <div class="muted" style="margin-top:6px;">${b.reason}</div>
+              ${(b.affected_items || []).map(it => `<div style="font-size:12px;margin-top:3px;">• ${it}</div>`).join('')}
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div class="label" style="margin-top:0;">TARGETED RELIEF &amp; RECOVERY NOTES</div>
+          ${nd.mutated_plan.post_workout_block.targeted_relief_exercises.map(ex => `
+            <div class="ex-row">
+              <span class="ex-name">${ex.name}</span>
+              <span class="tabular" style="font-size:12px;color:var(--teal);">${Math.round((ex.duration_sec/60)*10)/10} min · ${ex.target_region}</span>
+            </div>
+          `).join('')}
+          <div class="bath-box">${nd.diff_summary.bath_recovery_notes}</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="adoptMutatedPlan()">Adopt Mutated Plan for Next Session</button>
+        </div>
+      `;
+    }
+
+    // Interactive handlers
+    window.setTab = (tab) => { state.activeTab = tab; renderView(); };
+
+    window.switchDay = async (day) => {
+      try {
+        if (state.profile && state.profile.template_applied) {
+          state.plan = await api('/plans/template/apply', { method: 'POST', body: JSON.stringify({ day_number: day }) });
+        } else if (state.plan) {
+          state.plan.day_number = day;
+          const win = (state.profile && state.profile.preferred_time_window) || state.plan.schedule_window || 'Custom Schedule';
+          state.plan.title = `Day ${day} · Custom Baseline (${win})`;
+        }
+        state.playerIndex = 0;
+        state.timerLeft = 0;
+        saveLocal();
+        renderView();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.applyOptionalTemplate = async (day) => {
+      try {
+        const plan = await api('/plans/template/apply', { method: 'POST', body: JSON.stringify({ day_number: day }) });
+        state.plan = plan;
+        if (state.profile) state.profile.template_applied = true;
+        saveLocal();
+        renderView();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.adoptMutatedPlan = () => {
+      if (!state.nextDay) return;
+      state.plan = state.nextDay.mutated_plan;
+      state.playerIndex = 0;
+      state.timerLeft = 0;
+      state.activeTab = 'today';
+      saveLocal();
+      renderView();
+    };
+
+    window.toggleTimer = () => {
+      const list = timelineExercises();
+      const ex = list[state.playerIndex];
+      if (!ex) return;
+      if (state.timerRunning) {
+        clearInterval(state.timerId);
+        state.timerRunning = false;
+        speak('Paused');
+        renderPlayer();
+        return;
+      }
+      if (state.occluded) return;
+      if (state.timerLeft <= 0) state.timerLeft = ex.duration_sec;
+      state.timerRunning = true;
+      speak(`Starting ${ex.name}. ${ex.steps.breathing_cue}`);
+      state.timerId = setInterval(() => {
+        if (state.occluded) return;
+        state.timerLeft -= 1;
+        const clockEl = $('timerClock');
+        if (clockEl) clockEl.textContent = formatClock(Math.max(0, state.timerLeft));
+        if (state.timerLeft <= 0) {
+          clearInterval(state.timerId);
+          state.timerRunning = false;
+          speak(`Completed ${ex.name}.`);
+          renderPlayer();
+        }
+      }, 1000);
+      renderPlayer();
+    };
+
+    window.resetTimer = () => {
+      clearInterval(state.timerId);
+      state.timerRunning = false;
+      const list = timelineExercises();
+      state.timerLeft = (list[state.playerIndex] && list[state.playerIndex].duration_sec) || 60;
+      renderPlayer();
+    };
+
+    window.toggleTts = () => { state.ttsEnabled = !state.ttsEnabled; renderPlayer(); };
+    window.togglePoseMode = () => { state.poseMode = state.poseMode === 'side' ? 'front' : 'side'; renderPlayer(); };
+    window.toggleOcclusion = () => {
+      state.occluded = !state.occluded;
+      if (state.occluded && state.timerRunning) {
+        clearInterval(state.timerId);
+        state.timerRunning = false;
+      }
+      renderPlayer();
+    };
+
+    window.toggleWebcam = async () => {
+      if (state.webcamStream) {
+        state.webcamStream.getTracks().forEach(t => t.stop());
+        state.webcamStream = null;
+        renderPlayer();
+        return;
+      }
+      try {
+        state.webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        renderPlayer();
+      } catch {
+        alert('Camera permission unavailable in this browser.');
+      }
+    };
+
+    window.moveStep = (delta) => {
+      const list = timelineExercises();
+      const nextIdx = state.playerIndex + delta;
+      if (nextIdx >= list.length) {
+        openFeedbackModal();
+        return;
+      }
+      clearInterval(state.timerId);
+      state.timerRunning = false;
+      state.playerIndex = Math.max(0, nextIdx);
+      state.timerLeft = (list[state.playerIndex] && list[state.playerIndex].duration_sec) || 60;
+      renderPlayer();
+    };
+
+    // Feedback Modal (strict zero defaults)
+    window.openFeedbackModal = () => {
+      state.fb = { flags: [], missed: {}, rpe: null, completion: null, bath: false };
+      $('fbError').classList.add('hidden');
+      renderFeedbackModalBody();
+      $('feedbackModal').classList.add('open');
+    };
+
+    function renderFeedbackModalBody() {
+      $('fbFlags').innerHTML = MUSCLE_FLAGS.map(f => `<button class="chip ${state.fb.flags.includes(f.value) ? 'teal' : ''}" onclick="toggleFbFlag('${f.value}')">${f.label}</button>`).join('');
+      $('fbMissedList').innerHTML = state.plan.main_workout.exercises.map(ex => {
+        const cur = state.fb.missed[ex.exercise_id] || null;
+        return `
+          <div class="panel" style="padding:10px;margin-bottom:8px;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:6px;">${ex.name}</div>
+            <div class="chips">
+              <button class="chip ${cur === null ? 'sage' : ''}" onclick="setFbMiss('${ex.exercise_id}', null)">Completed</button>
+              ${MISS_REASONS.map(r => `<button class="chip ${cur === r.value ? 'amber' : ''}" onclick="setFbMiss('${ex.exercise_id}', '${r.value}')">${r.label}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      $('fbRpe').innerHTML = [1,2,3,4,5].map(v => `<button class="chip tabular ${state.fb.rpe === v ? 'amber' : ''}" onclick="setFbRpe(${v})">RPE ${v}</button>`).join('');
+      $('fbCompletion').innerHTML = [0.5, 0.7, 0.85, 1.0].map(v => `<button class="chip tabular ${state.fb.completion === v ? 'teal' : ''}" onclick="setFbCompletion(${v})">${Math.round(v*100)}%</button>`).join('');
+      $('fbBathToggle').textContent = state.fb.bath ? 'Yes (Taken)' : 'No';
+      $('fbBathToggle').className = `chip ${state.fb.bath ? 'sage' : ''}`;
+    }
+
+    window.toggleFbFlag = (v) => {
+      state.fb.flags = state.fb.flags.includes(v) ? state.fb.flags.filter(x => x !== v) : [...state.fb.flags, v];
+      renderFeedbackModalBody();
+    };
+    window.setFbMiss = (id, reason) => {
+      if (!reason) delete state.fb.missed[id]; else state.fb.missed[id] = reason;
+      renderFeedbackModalBody();
+    };
+    window.setFbRpe = (v) => { state.fb.rpe = v; renderFeedbackModalBody(); };
+    window.setFbCompletion = (v) => { state.fb.completion = v; renderFeedbackModalBody(); };
+
+    $('fbBathToggle').onclick = () => { state.fb.bath = !state.fb.bath; renderFeedbackModalBody(); };
+    $('fbCancel').onclick = () => $('feedbackModal').classList.remove('open');
+    $('fbSubmit').onclick = async () => {
+      if (state.fb.rpe === null || state.fb.completion === null) {
+        $('fbError').textContent = 'Select both your Stamina RPE (1-5) and Completion Ratio before submitting.';
+        $('fbError').classList.remove('hidden');
+        return;
+      }
+      $('fbError').classList.add('hidden');
+      const sessionId = `web-day-${state.plan.day_number}-${Date.now()}`;
+      const missed_exercises = state.plan.main_workout.exercises
+        .filter(ex => state.fb.missed[ex.exercise_id])
+        .map(ex => ({
+          exercise_id: ex.exercise_id,
+          name: ex.name,
+          reason: state.fb.missed[ex.exercise_id],
+          target_region: ex.target_region,
+          original_duration_sec: ex.duration_sec,
+          original_reps: ex.reps || null,
+        }));
+      const payload = {
+        missed_exercises,
+        post_muscle_flags: state.fb.flags,
+        stamina_rpe: state.fb.rpe,
+        completion_ratio: state.fb.completion,
+        bath_taken: state.fb.bath,
+        idempotency_key: `idem-${sessionId}`,
+      };
+      try {
+        await api(`/sessions/${encodeURIComponent(sessionId)}/feedback?day_number=${state.plan.day_number}`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        state.nextDay = await api('/plans/next-day', {
+          method: 'POST',
+          body: JSON.stringify({
+            session_id: sessionId,
+            target_day_number: (state.plan.day_number % 7) + 1,
+            feedback: payload,
+            use_llm: true,
+          }),
+        });
+        state.history = await api('/sessions/history?limit=7').catch(() => state.history);
+        $('feedbackModal').classList.remove('open');
+        state.activeTab = 'diff';
+        saveLocal();
+        renderView();
+      } catch (err) {
+        $('fbError').textContent = err.message;
+        $('fbError').classList.remove('hidden');
+      }
+    };
+
+    // Exercise Edit Modal
+    window.openEditModal = (block, exerciseId) => {
+      const list = block === 'warmup' ? state.plan.warmup_block.exercises : state.plan.main_workout.exercises;
+      const ex = list.find(e => e.exercise_id === exerciseId);
+      if (!ex) return;
+      state.editing = { block, exerciseId };
+      $('edName').value = ex.name;
+      $('edDuration').value = ex.duration_sec;
+      $('edReps').value = ex.reps || '';
+      $('edError').classList.add('hidden');
+      $('editModal').classList.add('open');
+    };
+    $('edCancel').onclick = () => $('editModal').classList.remove('open');
+    $('edSave').onclick = () => {
+      if (!state.editing) return;
+      const name = $('edName').value.trim();
+      const dur = Number($('edDuration').value);
+      const repsVal = $('edReps').value.trim();
+      const reps = repsVal ? Number(repsVal) : null;
+      if (!name) { $('edError').textContent = 'Name is required.'; $('edError').classList.remove('hidden'); return; }
+      const lower = name.toLowerCase();
+      if (BANNED_TERMS.some(w => lower.split(/\s+/).includes(w))) {
+        $('edError').textContent = 'Zero running/jumping constraint violated.';
+        $('edError').classList.remove('hidden');
+        return;
+      }
+      if (!Number.isFinite(dur) || dur < 30 || dur > 600) {
+        $('edError').textContent = 'Duration must be 30–600 seconds.';
+        $('edError').classList.remove('hidden');
+        return;
+      }
+      const list = state.editing.block === 'warmup' ? state.plan.warmup_block.exercises : state.plan.main_workout.exercises;
+      const idx = list.findIndex(e => e.exercise_id === state.editing.exerciseId);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], name, duration_sec: Math.round(dur), reps: reps ? Math.round(reps) : null };
+        state.plan.warmup_block.total_duration_sec = state.plan.warmup_block.exercises.reduce((s, e) => s + e.duration_sec, 0);
+        state.plan.main_workout.total_duration_sec = state.plan.main_workout.exercises.reduce((s, e) => s + e.duration_sec, 0);
+        const totalSec = state.plan.warmup_block.total_duration_sec + state.plan.main_workout.total_duration_sec + state.plan.post_workout_block.total_duration_sec;
+        const maxSec = Math.min(40, (state.profile && state.profile.target_duration_minutes) || 40) * 60;
+        if (totalSec > maxSec) {
+          $('edError').textContent = `Total ${(totalSec/60).toFixed(1)}m exceeds ${maxSec/60}m ceiling.`;
+          $('edError').classList.remove('hidden');
+          return;
+        }
+        state.plan.total_duration_sec = totalSec;
+        state.plan.total_duration_minutes = Math.round((totalSec / 60) * 10) / 10;
+        $('editModal').classList.remove('open');
+        saveLocal();
+        renderView();
+      }
+    };
+
+    // Onboarding setup
+    function renderOnboardingChips() {
+      $('goalChips').innerHTML = GOAL_OPTIONS.map(g => `<button class="chip ${state.selectedGoals.includes(g) ? 'teal' : ''}" onclick="toggleGoal('${g}')">${g}</button>`).join('');
+      $('llmChips').innerHTML = LLM_OPTIONS.map(o => `<button class="chip ${state.selectedLlm === o.value ? 'sage' : ''}" onclick="selectLlm('${o.value}')">${o.label}</button>`).join('');
+    }
+    window.toggleGoal = (g) => {
+      state.selectedGoals = state.selectedGoals.includes(g) ? state.selectedGoals.filter(x => x !== g) : [...state.selectedGoals, g];
+      renderOnboardingChips();
+    };
+    window.selectLlm = (v) => { state.selectedLlm = v; renderOnboardingChips(); };
+
+    async function submitOnboarding(useSeedTemplate) {
+      const duration = Number($('obDuration').value.trim());
+      const days = Number($('obDays').value.trim());
+      const win = $('obWindow').value.trim();
+      const space = $('obSpace').value.trim();
+      const equip = $('obEquipment').value.trim();
+      const threshold = Number($('obThreshold').value.trim());
+
+      if (!Number.isFinite(duration) || duration < 10 || duration > 40) {
+        $('obError').textContent = 'Enter a target session duration between 10 and 40 minutes.';
+        $('obError').classList.remove('hidden'); return;
+      }
+      if (!Number.isFinite(days) || days < 1 || days > 7) {
+        $('obError').textContent = 'Enter training days per week between 1 and 7.';
+        $('obError').classList.remove('hidden'); return;
+      }
+      if (!win || !space || !equip || state.selectedGoals.length === 0) {
+        $('obError').textContent = 'Fill schedule window, floor space, equipment, and select at least one goal.';
+        $('obError').classList.remove('hidden'); return;
+      }
+      if (!Number.isFinite(threshold) || threshold < -10 || threshold > 30) {
+        $('obError').textContent = 'Enter cold weather warm-up threshold between -10 and 30 °C.';
+        $('obError').classList.remove('hidden'); return;
+      }
+      $('obError').classList.add('hidden');
+      try {
+        const res = await api('/profile/setup', {
+          method: 'POST',
+          body: JSON.stringify({
+            target_duration_minutes: Math.round(duration),
+            days_per_week: Math.round(days),
+            preferred_time_window: win,
+            goals: state.selectedGoals,
+            floor_space_footprint: space,
+            equipment: equip,
+            cold_temp_threshold_c: threshold,
+            llm_provider: state.selectedLlm,
+            use_seed_template: useSeedTemplate,
+            seed_day_number: 1,
+          }),
+        });
+        state.configured = true;
+        state.profile = res.profile;
+        state.plan = res.profile.active_plan;
+        state.nextDay = null;
+        state.activeTab = 'today';
+        saveLocal();
+        renderView();
+      } catch (err) {
+        $('obError').textContent = err.message;
+        $('obError').classList.remove('hidden');
+      }
+    }
+
+    $('btnStartCustom').onclick = () => submitOnboarding(false);
+    $('btnStartTemplate').onclick = () => submitOnboarding(true);
+
+    $('resetBtn').onclick = async () => {
+      clearInterval(state.timerId);
+      state.timerRunning = false;
+      localStorage.removeItem(LS_KEY);
+      await api('/reset', { method: 'POST' }).catch(() => {});
+      state.configured = false;
+      state.profile = null;
+      state.plan = null;
+      state.nextDay = null;
+      state.selectedGoals = [];
+      state.history = { total_sessions: 0, total_mutated_plans: 0, bath_taken_rate: 0, avg_stamina_rpe: null, top_flagged_regions: [], items: [] };
+      renderOnboardingChips();
+      renderView();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => setTab(btn.dataset.tab);
+    });
+
+    (async function boot() {
+      renderOnboardingChips();
+      try {
+        const [health, prof, hist] = await Promise.all([
+          api('/health'),
+          api('/profile'),
+          api('/sessions/history?limit=7').catch(() => state.history),
+        ]);
+        $('apiMeta').textContent = `FastAPI (${health.db_dialect}) · LLM ${health.llm_configured ? 'Ready' : 'Deterministic'}`;
+        $('syncPill').textContent = 'API LIVE';
+
+        if (prof.configured && prof.profile && prof.profile.active_plan) {
+          state.configured = true;
+          state.profile = prof.profile;
+          state.plan = prof.profile.active_plan;
+          state.history = hist;
+          saveLocal();
+        } else {
+          const cached = loadLocal();
+          if (cached && cached.configured && cached.profile && cached.plan) {
+            state.configured = true;
+            state.profile = cached.profile;
+            state.plan = cached.plan;
+            state.nextDay = cached.nextDay || null;
+            state.history = cached.history || state.history;
+            $('syncPill').textContent = 'LOCAL CACHE SYNC';
+          }
+        }
+      } catch {
+        $('syncPill').textContent = 'OFFLINE';
+      }
+      renderView();
+    })();
+  </script>
+</body>
+</html>

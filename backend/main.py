@@ -3,10 +3,12 @@
 from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
@@ -70,8 +72,18 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    @app.get("/")
-    def root_index():
+    web_index_path = Path(__file__).resolve().parent / "web" / "index.html"
+
+    @app.get("/", response_class=HTMLResponse)
+    def root_web_app():
+        if web_index_path.exists():
+            return HTMLResponse(content=web_index_path.read_text(encoding="utf-8"))
+        return HTMLResponse(
+            content="<html><body><h1>MattePosture API</h1><p>Visit <a href='/docs'>/docs</a></p></body></html>"
+        )
+
+    @app.get("/api-info")
+    def api_info():
         return {
             "service": settings.app_name,
             "status": "ok",
