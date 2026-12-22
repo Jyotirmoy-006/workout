@@ -1,23 +1,7 @@
 /**
- * Strict Dark Minimalist Matte UI Theme & Color System.
- * Zero neon clutter; restrained metallic forest-sage (#3D6B5E) only.
+ * Warm Linen Editorial Studio Theme & Color System.
+ * Strictly zero black (#000) and zero blue/slate-blue surfaces or accents.
  */
-
-export const COLORS = {
-  canvas: '#0B0F12',
-  card: '#131A20',
-  panel: '#1B242C',
-  hairlineBorder: 'rgba(180,205,215,0.14)',
-  metallicRimTop: 'rgba(236,242,245,0.09)',
-  metallicRimBottom: 'rgba(0,0,0,0.45)',
-  textPrimary: '#ECF2F5',
-  textSecondary: '#9AAAB5',
-  textMuted: '#687884',
-  accentTeal: '#2A9D8F',
-  accentAmber: '#D99B26',
-  alertTerracotta: '#C95D4B',
-  metallicForestSage: '#3D6B5E',
-} as const;
 
 export const EDITORIAL = {
   linen: '#F4EFE8',
@@ -37,6 +21,23 @@ export const EDITORIAL = {
   terracottaSoft: 'rgba(181, 90, 66, 0.11)',
   shadowInk: 'rgba(42, 33, 27, 0.08)',
   scrimWarm: 'rgba(244, 239, 232, 0.90)',
+  modalBackdrop: 'rgba(42, 33, 27, 0.52)',
+} as const;
+
+export const COLORS = {
+  canvas: EDITORIAL.linen,
+  card: EDITORIAL.ivory,
+  panel: EDITORIAL.recessed,
+  hairlineBorder: EDITORIAL.border,
+  metallicRimTop: EDITORIAL.ivory,
+  metallicRimBottom: EDITORIAL.border,
+  textPrimary: EDITORIAL.ink,
+  textSecondary: EDITORIAL.inkSecondary,
+  textMuted: EDITORIAL.inkMuted,
+  accentTeal: EDITORIAL.bronze,
+  accentAmber: EDITORIAL.bronze,
+  alertTerracotta: EDITORIAL.terracotta,
+  metallicForestSage: EDITORIAL.sage,
 } as const;
 
 export const SPACING = {

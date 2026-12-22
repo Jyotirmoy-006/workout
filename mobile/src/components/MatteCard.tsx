@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
-import { COLORS, RADII, SPACING } from '../theme/tokens';
+import { COLORS, EDITORIAL, RADII, SPACING } from '../theme/tokens';
 
 interface MatteCardProps {
   children: React.ReactNode;
@@ -9,7 +9,7 @@ interface MatteCardProps {
 }
 
 /**
- * Dark minimalist matte container with subtle metallic specular top rim depth.
+ * Warm ivory / recessed linen studio container with soft diffused shadow.
  */
 export const MatteCard: React.FC<MatteCardProps> = ({
   children,
@@ -34,14 +34,12 @@ const styles = StyleSheet.create({
     borderRadius: RADII.lg,
     borderWidth: 1,
     borderColor: COLORS.hairlineBorder,
-    borderTopColor: COLORS.metallicRimTop,
-    borderBottomColor: COLORS.metallicRimBottom,
     padding: SPACING.md,
     marginBottom: SPACING.md,
-    shadowColor: '#000',
+    shadowColor: EDITORIAL.shadowInk,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 4,
+    shadowOpacity: 1,
+    shadowRadius: 14,
+    elevation: 2,
   },
 });

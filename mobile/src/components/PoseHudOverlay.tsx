@@ -13,7 +13,7 @@ import {
   PoseEvaluationResult,
   PoseFrameInput,
 } from '../pose/types';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
+import { COLORS, EDITORIAL, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
 
 interface PoseHudOverlayProps {
   initialViewMode: CameraViewMode;
@@ -168,14 +168,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADII.pill,
-    backgroundColor: 'rgba(61, 107, 94, 0.25)',
+    backgroundColor: EDITORIAL.sageSoft,
     borderWidth: 1,
     borderColor: COLORS.metallicForestSage,
   },
   privacyText: {
     fontSize: 9,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: EDITORIAL.sage,
     letterSpacing: 0.6,
   },
   controlsRow: {
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   },
   occlusionBtnActive: {
     borderColor: COLORS.alertTerracotta,
-    backgroundColor: 'rgba(201, 93, 75, 0.16)',
+    backgroundColor: EDITORIAL.terracottaSoft,
   },
   toggleText: {
     fontSize: 11,
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
   occlusionBanner: {
-    backgroundColor: 'rgba(201, 93, 75, 0.14)',
+    backgroundColor: EDITORIAL.terracottaSoft,
     borderWidth: 1,
     borderColor: COLORS.alertTerracotta,
     borderRadius: RADII.sm,

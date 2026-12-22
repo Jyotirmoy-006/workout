@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MattePosture — Calm Editorial Movement Studio</title>
+  <title>MattePosture — Full-Body Indoor Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -348,28 +348,28 @@
         <div class="hero-grid">
           <div>
             <div class="kicker">CALM MOVEMENT STUDIO · FRESH SETUP</div>
-            <h1 class="h1">Design your unhurried indoor posture practice.</h1>
+            <h1 class="h1">Configure Your Full-Body Routine</h1>
             <p class="muted">
-              Nothing is pre-loaded. Set your own floor space, duration ceiling, schedule window, and winter warm-up threshold—or preview the optional 7-day no-impact cycle below.
+              Balanced lower-body, upper-body, core, and cooldown sessions built for tight spaces—with optional posture form checks. Nothing is pre-loaded.
             </p>
             <div class="hero-meta-row">
-              <span class="meta-tag">Zero Equipment</span>
+              <span class="meta-tag">Full-Body · Zero Equipment</span>
               <span class="meta-tag">Zero Running / Jumping</span>
-              <span class="meta-tag">Offline-First Cache</span>
+              <span class="meta-tag">Optional Posture Check</span>
             </div>
           </div>
           <div class="hero-photo-frame">
             <img
               id="heroStudioImg"
               src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80"
-              alt="Sunlit indoor wooden floor posture practice"
+              alt="Sunlit indoor wooden floor full-body workout"
               onerror="this.style.display='none'; document.getElementById('heroPhotoFallback').style.display='flex';"
             />
             <div id="heroPhotoFallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:linear-gradient(135deg,#F7F2EA,#EBDCCB);color:#6B5D53;font-size:12px;font-weight:600;padding:16px;text-align:center;">
               Warm Indoor Floor Space · Zero Equipment
             </div>
             <div class="hero-photo-scrim">
-              <span class="hero-photo-caption">Indoor Floor Space · Calm Tempo</span>
+              <span class="hero-photo-caption">Full-Body Floor Space · Calm Tempo</span>
             </div>
           </div>
         </div>
@@ -440,19 +440,19 @@
 
         <div class="template-preview-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="label" style="margin:0;color:var(--sage);">OPTIONAL 7-DAY POSTURE TEMPLATE PREVIEW</span>
-            <span class="muted" style="font-size:11px;">Opt-in only · zero running/jumping</span>
+            <span class="label" style="margin:0;color:var(--sage);">OPTIONAL 7-DAY FULL-BODY TEMPLATE PREVIEW</span>
+            <span class="muted" style="font-size:11px;">Opt-in only · lower, upper, core &amp; cooldown</span>
           </div>
           <div class="template-strip">
-            <div class="tpl-day"><strong>D1</strong><span>Thoracic</span></div>
-            <div class="tpl-day"><strong>D2</strong><span>Hip Girdle</span></div>
-            <div class="tpl-day"><strong>D3</strong><span>Shoulders</span></div>
-            <div class="tpl-day"><strong>D4</strong><span>Mobility</span></div>
-            <div class="tpl-day"><strong>D5</strong><span>Stability</span></div>
-            <div class="tpl-day"><strong>D6</strong><span>Posture</span></div>
-            <div class="tpl-day"><strong>D7</strong><span>Reset</span></div>
+            <div class="tpl-day"><strong>D1</strong><span>Full Body</span></div>
+            <div class="tpl-day"><strong>D2</strong><span>Hip + Push</span></div>
+            <div class="tpl-day"><strong>D3</strong><span>Upper + Squat</span></div>
+            <div class="tpl-day"><strong>D4</strong><span>Conditioning</span></div>
+            <div class="tpl-day"><strong>D5</strong><span>Leg + Upper</span></div>
+            <div class="tpl-day"><strong>D6</strong><span>Total Flow</span></div>
+            <div class="tpl-day"><strong>D7</strong><span>Recovery</span></div>
           </div>
-          <button class="btn btn-sage" id="btnStartTemplate">Apply Optional 7-Day Posture Template</button>
+          <button class="btn btn-sage" id="btnStartTemplate">Apply Optional 7-Day Full-Body Template</button>
         </div>
       </div>
     </section>
@@ -536,8 +536,12 @@
     const LS_KEY = 'matteposture_web_state_v1';
     const GOAL_OPTIONS = [
       {
-        label: 'Posture Alignment',
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>',
+        label: 'Full-Body Conditioning',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8M12 8v8"/></svg>',
+      },
+      {
+        label: 'Low-Impact Stamina',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>',
       },
       {
         label: 'Winter Mobility',
@@ -548,12 +552,12 @@
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M5 10c2-3 12-3 14 0M7 10v8M17 10v8M12 10v4"/></svg>',
       },
       {
-        label: 'Low-Impact Stamina',
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>',
-      },
-      {
         label: 'Upper Back Relief',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 15c2-5 14-5 16 0M9 8c1.5-2 4.5-2 6 0"/></svg>',
+      },
+      {
+        label: 'Posture Alignment (Optional Form Check)',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>',
       },
     ];
     const LLM_OPTIONS = [
@@ -1237,6 +1241,11 @@
         $('obError').classList.remove('hidden'); return;
       }
       $('obError').classList.add('hidden');
+      const focusMode = state.selectedGoals.includes('Full-Body Conditioning')
+        ? 'full_body'
+        : state.selectedGoals.every(g => g.startsWith('Posture'))
+        ? 'posture'
+        : 'full_body';
       try {
         const res = await api('/profile/setup', {
           method: 'POST',
@@ -1249,6 +1258,7 @@
             equipment: equip,
             cold_temp_threshold_c: threshold,
             llm_provider: state.selectedLlm,
+            focus_mode: focusMode,
             use_seed_template: useSeedTemplate,
             seed_day_number: 1,
           }),

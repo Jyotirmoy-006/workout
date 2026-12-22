@@ -100,6 +100,7 @@ export async function setupProfileOnApi(
       equipment: profile.equipment,
       cold_temp_threshold_c: profile.cold_temp_threshold_c,
       llm_provider: profile.llm_provider,
+      focus_mode: profile.focus_mode ?? 'full_body',
       use_seed_template: profile.use_seed_template,
       seed_day_number: profile.seed_day_number ?? 1,
     }),

@@ -37,7 +37,7 @@ const AppShell: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <View style={styles.navBar}>
         {(['today', 'player', 'diff'] as TabScreen[]).map((tab) => {
           const labels: Record<TabScreen, string> = {
@@ -113,10 +113,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navTabActive: {
-    borderColor: COLORS.accentTeal,
-    backgroundColor: 'rgba(42, 157, 143, 0.16)',
+    borderColor: EDITORIAL.bronze,
+    backgroundColor: EDITORIAL.bronzeSoft,
   },
   navText: { fontSize: 12, fontWeight: '600', color: COLORS.textSecondary },
-  navTextActive: { color: COLORS.textPrimary },
+  navTextActive: { color: EDITORIAL.bronze },
   screenHost: { flex: 1 },
 });

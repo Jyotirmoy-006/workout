@@ -4,6 +4,9 @@ export type MuscleFlag = 'hip_girdle' | 'lower_back' | 'shoulders' | 'calves' | 
 
 export type DiffBadgeLabel = 'Carried Forward' | 'Post-Workout Swapped' | 'Warm-Up Extended';
 
+export type FocusMode = 'full_body' | 'mobility' | 'posture';
+export type BodySplit = 'lower_body' | 'upper_body' | 'core' | 'warmup' | 'cooldown';
+
 export interface GuidedStepCards {
   setup: string;
   execution: string;
@@ -21,6 +24,7 @@ export interface ExerciseItem {
   impact: 'zero_impact' | 'low_impact';
   floor_footprint: string;
   target_region: string;
+  body_split?: BodySplit | null;
   pose_view_mode: 'side' | 'front';
   steps: GuidedStepCards;
   diff_badge?: DiffBadgeLabel | null;
@@ -63,6 +67,7 @@ export interface DayPlan {
   day_number: number;
   title: string;
   focus: string;
+  focus_mode?: FocusMode;
   schedule_window: string;
   floor_space_footprint: string;
   zero_equipment: true;
@@ -173,6 +178,7 @@ export interface UserOnboardingInput {
   equipment: string;
   cold_temp_threshold_c: number;
   llm_provider: LlmProviderChoice;
+  focus_mode?: FocusMode;
   api_base_url: string;
   use_seed_template: boolean;
   seed_day_number?: number;

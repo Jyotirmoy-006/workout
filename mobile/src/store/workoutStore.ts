@@ -55,6 +55,7 @@ interface PersistedState {
   onboardingCompleted: boolean;
   userProfile: UserOnboardingInput | null;
   currentPlan: DayPlan | null;
+  editedPlansByDay?: Record<number, DayPlan>;
   nextDayResult: NextDayPlanResponse | null;
   lastFeedback: SessionFeedbackInput | null;
   history: SessionHistoryResponse;
@@ -170,6 +171,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(false);
   const [userProfile, setUserProfile] = useState<UserOnboardingInput | null>(null);
   const [currentPlan, setCurrentPlan] = useState<DayPlan | null>(null);
+  const [editedPlansByDay, setEditedPlansByDay] = useState<Record<number, DayPlan>>({});
   const [nextDayResult, setNextDayResult] = useState<NextDayPlanResponse | null>(null);
   const [lastFeedback, setLastFeedback] = useState<SessionFeedbackInput | null>(null);
   const [history, setHistory] = useState<SessionHistoryResponse>(EMPTY_HISTORY);
@@ -193,7 +195,8 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
       profileSnapshot: UserOnboardingInput | null,
       lastFbSnapshot: SessionFeedbackInput | null,
       historySnapshot: SessionHistoryResponse,
-      nextResultSnapshot: NextDayPlanResponse | null
+      nextResultSnapshot: NextDayPlanResponse | null,
+      editedSnapshot: Record<number, DayPlan>
     ): Promise<number> => {
       const existingQueue = await loadSyncQueue();
       setSyncQueue(existingQueue);
@@ -234,6 +237,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
           onboardingCompleted: Boolean(profileSnapshot && planSnapshot),
           userProfile: profileSnapshot,
           currentPlan: planSnapshot,
+          editedPlansByDay: editedSnapshot,
           nextDayResult: updatedNext,
           lastFeedback: lastFbSnapshot,
           history: refreshedHistory,
@@ -266,9 +270,13 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (restored.userProfile.api_base_url !== undefined) {
           setRuntimeApiBaseUrl(restored.userProfile.api_base_url);
         }
+        const restoredEdits = restored.editedPlansByDay ?? {};
+        const effectivePlan =
+          restoredEdits[restored.currentPlan.day_number] ?? restored.currentPlan;
         setOnboardingCompleted(true);
         setUserProfile(restored.userProfile);
-        setCurrentPlan(restored.currentPlan);
+        setEditedPlansByDay(restoredEdits);
+        setCurrentPlan(effectivePlan);
         setNextDayResult(restored.nextDayResult ?? null);
         setLastFeedback(restored.lastFeedback ?? null);
         setHistory(restored.history ?? EMPTY_HISTORY);
@@ -277,11 +285,12 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (healthy) {
           setOfflineMode(false);
           const flushed = await runQueueFlush(
-            restored.currentPlan,
+            effectivePlan,
             restored.userProfile,
             restored.lastFeedback ?? null,
             restored.history ?? EMPTY_HISTORY,
-            restored.nextDayResult ?? null
+            restored.nextDayResult ?? null,
+            restoredEdits
           );
           if (flushed === 0) {
             const remoteHistory = await fetchSessionHistoryFromApi(7).catch(
@@ -303,6 +312,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
         // Strict fresh-start: no pre-populated plan or auto-loaded seed
         setOnboardingCompleted(false);
         setUserProfile(null);
+        setEditedPlansByDay({});
         setCurrentPlan(null);
         setNextDayResult(null);
         setHistory(EMPTY_HISTORY);
@@ -338,6 +348,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
       } finally {
         setOnboardingCompleted(true);
         setUserProfile(profile);
+        setEditedPlansByDay({});
         setCurrentPlan(initialPlan);
         setNextDayResult(null);
         setLastFeedback(null);
@@ -347,6 +358,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
           onboardingCompleted: true,
           userProfile: profile,
           currentPlan: initialPlan,
+          editedPlansByDay: {},
           nextDayResult: null,
           lastFeedback: null,
           history: EMPTY_HISTORY,
@@ -362,6 +374,22 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
     async (dayNumber: number) => {
       if (!userProfile) return;
       const clampedDay = Math.max(1, Math.min(7, dayNumber));
+      if (editedPlansByDay[clampedDay]) {
+        const preservedPlan = editedPlansByDay[clampedDay];
+        setCurrentPlan(preservedPlan);
+        await persist({
+          onboardingCompleted: true,
+          userProfile,
+          currentPlan: preservedPlan,
+          editedPlansByDay,
+          nextDayResult,
+          lastFeedback,
+          history,
+          offlineMode,
+        });
+        return;
+      }
+
       setLoading(true);
       let nextPlan: DayPlan = userProfile.use_seed_template
         ? buildOptionalTemplateDay(clampedDay, userProfile)
@@ -382,6 +410,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
           onboardingCompleted: true,
           userProfile,
           currentPlan: nextPlan,
+          editedPlansByDay,
           nextDayResult,
           lastFeedback,
           history,
@@ -390,7 +419,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setLoading(false);
       }
     },
-    [history, lastFeedback, nextDayResult, offlineMode, persist, userProfile]
+    [editedPlansByDay, history, lastFeedback, nextDayResult, offlineMode, persist, userProfile]
   );
 
   const updateExerciseInPlan = useCallback(
@@ -445,11 +474,14 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       updated.total_duration_sec = totalSec;
       updated.total_duration_minutes = Number((totalSec / 60).toFixed(1));
+      const nextEditedMap = { ...editedPlansByDay, [updated.day_number]: updated };
+      setEditedPlansByDay(nextEditedMap);
       setCurrentPlan(updated);
       persist({
         onboardingCompleted: true,
         userProfile,
         currentPlan: updated,
+        editedPlansByDay: nextEditedMap,
         nextDayResult,
         lastFeedback,
         history,
@@ -457,7 +489,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
       });
       return null;
     },
-    [currentPlan, history, lastFeedback, nextDayResult, offlineMode, persist, userProfile]
+    [currentPlan, editedPlansByDay, history, lastFeedback, nextDayResult, offlineMode, persist, userProfile]
   );
 
   const applyOptionalTemplate = useCallback(
@@ -485,12 +517,14 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
       } finally {
         const updatedProfile = { ...userProfile, use_seed_template: true };
         setUserProfile(updatedProfile);
+        setEditedPlansByDay({});
         setCurrentPlan(nextPlan);
         setOfflineMode(isOffline);
         await persist({
           onboardingCompleted: true,
           userProfile: updatedProfile,
           currentPlan: nextPlan,
+          editedPlansByDay: {},
           nextDayResult,
           lastFeedback,
           history,
@@ -507,20 +541,35 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!currentPlan || !userProfile) return;
       setLoading(true);
       try {
-        await runQueueFlush(currentPlan, userProfile, lastFeedback, history, nextDayResult);
-        const [remoteHistory] = await Promise.all([
+        await runQueueFlush(
+          currentPlan,
+          userProfile,
+          lastFeedback,
+          history,
+          nextDayResult,
+          editedPlansByDay
+        );
+        let planToKeep = currentPlan;
+        const shouldFetchDay =
+          dayNumber !== undefined &&
+          userProfile.use_seed_template &&
+          !editedPlansByDay[dayNumber];
+        const [remoteHistory, remoteDayPlan] = await Promise.all([
           fetchSessionHistoryFromApi(7),
-          dayNumber && userProfile.use_seed_template
-            ? fetchSeedDayFromApi(dayNumber).then(setCurrentPlan)
-            : Promise.resolve(),
+          shouldFetchDay ? fetchSeedDayFromApi(dayNumber) : Promise.resolve(null),
         ]);
+        if (remoteDayPlan && !editedPlansByDay[remoteDayPlan.day_number]) {
+          planToKeep = remoteDayPlan;
+          setCurrentPlan(remoteDayPlan);
+        }
         setHistory(remoteHistory);
         setOfflineMode(false);
         setLastSyncNote(`Synced with ${getApiBaseUrl()}`);
         await persist({
           onboardingCompleted: true,
           userProfile,
-          currentPlan,
+          currentPlan: planToKeep,
+          editedPlansByDay,
           nextDayResult,
           lastFeedback,
           history: remoteHistory,
@@ -537,12 +586,19 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setLoading(false);
       }
     },
-    [currentPlan, history, lastFeedback, nextDayResult, persist, runQueueFlush, userProfile]
+    [currentPlan, editedPlansByDay, history, lastFeedback, nextDayResult, persist, runQueueFlush, userProfile]
   );
 
   const flushOfflineQueue = useCallback(async (): Promise<number> => {
-    return runQueueFlush(currentPlan, userProfile, lastFeedback, history, nextDayResult);
-  }, [currentPlan, history, lastFeedback, nextDayResult, runQueueFlush, userProfile]);
+    return runQueueFlush(
+      currentPlan,
+      userProfile,
+      lastFeedback,
+      history,
+      nextDayResult,
+      editedPlansByDay
+    );
+  }, [currentPlan, editedPlansByDay, history, lastFeedback, nextDayResult, runQueueFlush, userProfile]);
 
   const submitFeedbackAndMutate = useCallback(
     async (feedback: SessionFeedbackInput): Promise<NextDayPlanResponse> => {
@@ -573,6 +629,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
           onboardingCompleted: true,
           userProfile,
           currentPlan,
+          editedPlansByDay,
           nextDayResult: res,
           lastFeedback: feedback,
           history: remoteHistory,
@@ -613,6 +670,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
           onboardingCompleted: true,
           userProfile,
           currentPlan,
+          editedPlansByDay,
           nextDayResult: offlineRes,
           lastFeedback: feedback,
           history: nextHistory,
@@ -623,22 +681,26 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setLoading(false);
       }
     },
-    [currentPlan, history, persist, syncQueue.length, userProfile]
+    [currentPlan, editedPlansByDay, history, persist, syncQueue.length, userProfile]
   );
 
   const applyNextDayAsToday = useCallback(() => {
     if (!nextDayResult) return;
-    setCurrentPlan(nextDayResult.mutated_plan);
+    const adopted = nextDayResult.mutated_plan;
+    const nextEditedMap = { ...editedPlansByDay, [adopted.day_number]: adopted };
+    setEditedPlansByDay(nextEditedMap);
+    setCurrentPlan(adopted);
     persist({
       onboardingCompleted: true,
       userProfile,
-      currentPlan: nextDayResult.mutated_plan,
+      currentPlan: adopted,
+      editedPlansByDay: nextEditedMap,
       nextDayResult,
       lastFeedback,
       history,
       offlineMode,
     });
-  }, [history, lastFeedback, nextDayResult, offlineMode, persist, userProfile]);
+  }, [editedPlansByDay, history, lastFeedback, nextDayResult, offlineMode, persist, userProfile]);
 
   const resetWorkspace = useCallback(async () => {
     setLoading(true);
@@ -649,6 +711,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } finally {
       setOnboardingCompleted(false);
       setUserProfile(null);
+      setEditedPlansByDay({});
       setCurrentPlan(null);
       setNextDayResult(null);
       setLastFeedback(null);
@@ -673,6 +736,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
     onboardingCompleted,
     userProfile,
     currentPlan,
+    editedPlansByDay,
     nextDayResult,
     lastFeedback,
     history,

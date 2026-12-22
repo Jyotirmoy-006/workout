@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { COLORS, RADII, SPACING } from '../theme/tokens';
+import { COLORS, EDITORIAL, RADII, SPACING } from '../theme/tokens';
 import { DiffBadgeInfo, DiffBadgeLabel } from '../types/workout';
 
 interface DiffBadgeProps {
@@ -11,16 +11,16 @@ interface DiffBadgeProps {
 
 const BADGE_PALETTE: Record<DiffBadgeLabel, { accent: string; bg: string }> = {
   'Carried Forward': {
-    accent: COLORS.accentAmber,
-    bg: 'rgba(217, 155, 38, 0.14)',
+    accent: EDITORIAL.bronze,
+    bg: EDITORIAL.bronzeSoft,
   },
   'Post-Workout Swapped': {
-    accent: COLORS.accentTeal,
-    bg: 'rgba(42, 157, 143, 0.15)',
+    accent: EDITORIAL.sage,
+    bg: EDITORIAL.sageSoft,
   },
   'Warm-Up Extended': {
-    accent: COLORS.metallicForestSage,
-    bg: 'rgba(61, 107, 94, 0.22)',
+    accent: EDITORIAL.terracotta,
+    bg: EDITORIAL.terracottaSoft,
   },
 };
 

@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
+import { COLORS, EDITORIAL, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
 import {
   DayPlan,
   DiffBadgeInfo,
@@ -235,7 +235,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(6, 9, 12, 0.86)',
+    backgroundColor: EDITORIAL.modalBackdrop,
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -244,7 +244,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADII.lg,
     borderWidth: 1,
     borderColor: COLORS.hairlineBorder,
-    borderTopColor: COLORS.metallicRimTop,
     padding: SPACING.md,
     maxHeight: '90%',
   },
@@ -273,16 +272,16 @@ const styles = StyleSheet.create({
     borderColor: COLORS.hairlineBorder,
   },
   chipSelectedTeal: {
-    borderColor: COLORS.accentTeal,
-    backgroundColor: 'rgba(42, 157, 143, 0.2)',
+    borderColor: EDITORIAL.sage,
+    backgroundColor: EDITORIAL.sageSoft,
   },
   chipSelectedAmber: {
-    borderColor: COLORS.accentAmber,
-    backgroundColor: 'rgba(217, 155, 38, 0.2)',
+    borderColor: EDITORIAL.bronze,
+    backgroundColor: EDITORIAL.bronzeSoft,
   },
   chipSelectedSage: {
-    borderColor: COLORS.metallicForestSage,
-    backgroundColor: 'rgba(61, 107, 94, 0.26)',
+    borderColor: EDITORIAL.sage,
+    backgroundColor: EDITORIAL.sageSoft,
   },
   chipText: { fontSize: 12, fontWeight: '600', color: COLORS.textPrimary },
   missedRow: {

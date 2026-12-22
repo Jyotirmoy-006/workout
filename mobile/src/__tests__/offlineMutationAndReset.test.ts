@@ -33,21 +33,33 @@ const CUSTOM_PROFILE: UserOnboardingInput = {
   target_duration_minutes: 35,
   days_per_week: 5,
   preferred_time_window: '12:30 PM Pre-Bath / Pre-Lunch',
-  goals: ['Posture Alignment', 'Winter Mobility'],
+  goals: ['Full-Body Conditioning', 'Winter Mobility'],
   floor_space_footprint: '2.0m x 1.5m',
   equipment: 'None (Mat Only)',
   cold_temp_threshold_c: 16,
   llm_provider: 'none',
+  focus_mode: 'full_body',
   api_base_url: '',
   use_seed_template: false,
 };
 
 describe('Offline mutation engine & fresh-start builders', () => {
-  test('builds custom plan without seed template and applies optional template on demand', () => {
+  test('builds balanced full_body custom plan without seed template and applies optional template on demand', () => {
     const custom = buildCustomDayPlanFromProfile(CUSTOM_PROFILE);
+    expect(custom.focus_mode).toBe('full_body');
     expect(custom.schedule_window).toBe('12:30 PM Pre-Bath / Pre-Lunch');
     expect(custom.floor_space_footprint).toBe('2.0m x 1.5m');
     expect(custom.total_duration_minutes).toBeLessThanOrEqual(35);
+    expect(custom.main_workout.exercises.map((e) => e.body_split)).toEqual([
+      'lower_body',
+      'upper_body',
+      'core',
+    ]);
+    expect(
+      custom.post_workout_block.decompression_exercises.every(
+        (e) => e.body_split === 'cooldown'
+      )
+    ).toBe(true);
 
     const template = buildOptionalTemplateDay1(CUSTOM_PROFILE);
     expect(template.title).toBe('Thoracic Reset & Posterior Chain Primer');
@@ -113,6 +125,32 @@ describe('Offline mutation engine & fresh-start builders', () => {
       'Slow Bridge Mobility',
     ]);
     expect(mutated.mutated_plan.warmup_block.extended).toBe(true);
+    expect(mutated.mutated_plan.total_duration_minutes).toBeLessThanOrEqual(35);
+  });
+
+  test('buildOfflineNextDayMutation blends multiple post_muscle_flags within 5-7 min', () => {
+    const baseline = buildCustomDayPlanFromProfile(CUSTOM_PROFILE);
+    const mutated = buildOfflineNextDayMutation(
+      baseline,
+      {
+        missed_exercises: [],
+        post_muscle_flags: ['hip_girdle', 'lower_back', 'shoulders'],
+        stamina_rpe: 3,
+        completion_ratio: 0.9,
+        bath_taken: false,
+      },
+      CUSTOM_PROFILE
+    );
+
+    const relief = mutated.mutated_plan.post_workout_block.targeted_relief_exercises;
+    const regions = new Set(relief.map((e) => e.target_region));
+    expect(regions.has('hip_girdle')).toBe(true);
+    expect(regions.has('lower_back')).toBe(true);
+    expect(regions.has('shoulders')).toBe(true);
+    const reliefSec =
+      mutated.mutated_plan.post_workout_block.targeted_relief_duration_sec;
+    expect(reliefSec).toBeGreaterThanOrEqual(300);
+    expect(reliefSec).toBeLessThanOrEqual(420);
     expect(mutated.mutated_plan.total_duration_minutes).toBeLessThanOrEqual(35);
   });
 });

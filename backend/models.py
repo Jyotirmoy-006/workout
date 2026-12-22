@@ -31,6 +31,7 @@ class UserProfileRecord(Base):
     equipment: Mapped[str] = mapped_column(String(120), nullable=False)
     cold_temp_threshold_c: Mapped[float] = mapped_column(Float, nullable=False, default=16.0)
     llm_provider: Mapped[str] = mapped_column(String(32), nullable=False, default="none")
+    focus_mode: Mapped[str] = mapped_column(String(32), nullable=False, default="full_body")
     template_applied: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     active_plan_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

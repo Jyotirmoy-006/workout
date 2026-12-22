@@ -9,6 +9,7 @@ from backend.schemas import (
     DiffBadgeInfo,
     DiffSummary,
     ExerciseItem,
+    FocusMode,
     GuidedStepCards,
     MainWorkoutBlock,
     MissedExerciseInput,
@@ -19,7 +20,11 @@ from backend.schemas import (
     WarmupBlock,
     WeatherSnapshot,
 )
-from backend.services.seed_loader import default_decompression_exercises, get_seed_day_plan
+from backend.services.seed_loader import (
+    default_decompression_exercises,
+    get_seed_day_plan,
+    infer_body_split,
+)
 
 BANNED_IMPACT_TERMS = ("run", "running", "jog", "jump", "jumping", "burpee", "plyo", "hop")
 
@@ -381,7 +386,7 @@ def _build_carried_forward_exercise(
     if missed.reason == MissReason.space_issue:
         clean_name = f"{clean_name} (Tight-Space Iso)"
 
-    return ExerciseItem(
+    item = ExerciseItem(
         exercise_id=f"cf-{missed.exercise_id}",
         name=clean_name,
         block="main",
@@ -411,6 +416,8 @@ def _build_carried_forward_exercise(
             common_mistake="Attempting full prior volume or rushing reps to make up time.",
         ),
     )
+    item.body_split = infer_body_split(item)
+    return item
 
 
 def _select_targeted_relief(
@@ -477,13 +484,14 @@ def _enforce_duration_window(
     post: PostWorkoutBlock,
     max_minutes: int,
     min_minutes: int,
+    focus_mode: FocusMode = "full_body",
 ) -> tuple[MainWorkoutBlock, int]:
-    """Enforce strict <=40 min ceiling while preserving warmup, carried-forward, and post-workout blocks."""
+    """Enforce strict <=40 min ceiling while preserving warmup, carried-forward, and full-body balance."""
     max_sec = max_minutes * 60
     min_sec = min_minutes * 60
 
     fixed_sec = warmup.total_duration_sec + post.total_duration_sec
-    available_main_sec = max(600, max_sec - fixed_sec)
+    available_main_sec = max(360, max_sec - fixed_sec)
 
     exercises = deepcopy(main.exercises)
     current_main_sec = sum(ex.duration_sec for ex in exercises)
@@ -493,9 +501,27 @@ def _enforce_duration_window(
         carried = [ex for ex in exercises if ex.diff_badge == "Carried Forward"]
         baseline = [ex for ex in exercises if ex.diff_badge != "Carried Forward"]
 
-        # Drop excess baseline exercises from the end if more than 2 baseline moves exist
+        # Drop excess baseline moves while protecting lower/upper/core split in full_body mode
         while len(baseline) > 2 and (sum(e.duration_sec for e in carried) + sum(e.duration_sec for e in baseline)) > available_main_sec:
-            baseline.pop()
+            if focus_mode == "full_body":
+                all_now = carried + baseline
+                split_counts: dict[str, int] = {}
+                for e in all_now:
+                    sp = infer_body_split(e)
+                    split_counts[sp] = split_counts.get(sp, 0) + 1
+                removable_idx = next(
+                    (
+                        i
+                        for i in range(len(baseline) - 1, -1, -1)
+                        if split_counts.get(infer_body_split(baseline[i]), 0) > 1
+                    ),
+                    None,
+                )
+                if removable_idx is None:
+                    break
+                baseline.pop(removable_idx)
+            else:
+                baseline.pop()
 
         combined = carried + baseline
         combined_sec = sum(e.duration_sec for e in combined)
@@ -507,8 +533,8 @@ def _enforce_duration_window(
                 if ex.diff_note:
                     ex.diff_note += " Trimmed to stay <=40m."
                 else:
-                    ex.diff_note = "Duration calibrated to enforce 40-min ceiling."
-            # Final hard clamp on last item if rounding pushed over
+                    ex.diff_note = "Duration calibrated to enforce ceiling."
+            # Final hard clamp on longest item if rounding pushed over
             while sum(e.duration_sec for e in combined) > available_main_sec:
                 longest = max(combined, key=lambda e: e.duration_sec)
                 if longest.duration_sec <= 60:
@@ -518,7 +544,7 @@ def _enforce_duration_window(
         exercises = combined
         current_main_sec = sum(e.duration_sec for e in exercises)
 
-    # Gently pad main workout inside 30-40 min window if total < 30 min (without exceeding ceiling)
+    # Gently pad main workout inside target window if below min (without exceeding ceiling)
     total_sec = fixed_sec + current_main_sec
     if total_sec < min_sec and exercises:
         deficit = min(min_sec - total_sec, max_sec - total_sec)
@@ -544,19 +570,22 @@ def mutate_next_day_plan(
     schedule_window: str | None = None,
     floor_space_footprint: str | None = None,
     max_minutes: int | None = None,
+    focus_mode: FocusMode = "full_body",
 ) -> tuple[DayPlan, DayPlan, list[DiffBadgeInfo], DiffSummary]:
     """Deterministically mutate the target day's plan from prior session feedback."""
     settings = get_settings()
-    baseline = get_seed_day_plan(
-        target_day_number,
-        schedule_window=schedule_window,
-        floor_space_footprint=floor_space_footprint,
-    )
-    mutated = deepcopy(baseline)
     effective_max_minutes = min(
         settings.max_workout_minutes,
         max_minutes if max_minutes is not None else settings.max_workout_minutes,
     )
+    baseline = get_seed_day_plan(
+        target_day_number,
+        schedule_window=schedule_window,
+        floor_space_footprint=floor_space_footprint,
+        focus_mode=focus_mode,
+        max_minutes=effective_max_minutes,
+    )
+    mutated = deepcopy(baseline)
 
     # 1. Warm-up extension evaluation
     had_too_stiff = any(m.reason == MissReason.too_stiff for m in feedback.missed_exercises)
@@ -646,6 +675,7 @@ def mutate_next_day_plan(
         mutated.post_workout_block,
         max_minutes=effective_max_minutes,
         min_minutes=min(settings.min_workout_minutes, effective_max_minutes),
+        focus_mode=focus_mode,
     )
     mutated.total_duration_sec = total_sec
     mutated.total_duration_minutes = round(total_sec / 60.0, 1)

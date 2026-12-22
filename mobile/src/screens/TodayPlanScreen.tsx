@@ -12,7 +12,7 @@ import { DiffBadge, DiffBadgeStrip } from '../components/DiffBadge';
 import { FeedbackModal } from '../components/FeedbackModal';
 import { MatteCard } from '../components/MatteCard';
 import { useWorkoutStore } from '../store/workoutStore';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
+import { COLORS, EDITORIAL, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
 import { ExerciseItem } from '../types/workout';
 
 interface TodayPlanScreenProps {
@@ -325,7 +325,7 @@ export const TodayPlanScreen: React.FC<TodayPlanScreenProps> = ({
             style={styles.templateCta}
           >
             <Text style={styles.templateCtaText}>
-              Optional: Load 7-Day Posture Template
+              Optional: Load 7-Day Full-Body Template
             </Text>
           </Pressable>
         ) : null}
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   statusText: { fontSize: 10, fontWeight: '700', color: COLORS.textSecondary },
   topActions: { alignItems: 'flex-end', gap: 6 },
   resetPill: {
-    backgroundColor: 'rgba(201, 93, 75, 0.14)',
+    backgroundColor: EDITORIAL.terracottaSoft,
     borderWidth: 1,
     borderColor: COLORS.alertTerracotta,
     borderRadius: RADII.pill,
@@ -584,8 +584,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dayPillActive: {
-    borderColor: COLORS.accentTeal,
-    backgroundColor: 'rgba(42, 157, 143, 0.2)',
+    borderColor: EDITORIAL.bronze,
+    backgroundColor: EDITORIAL.bronzeSoft,
   },
   dayPillText: {
     fontSize: 11,
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontVariant: ['tabular-nums'],
   },
-  dayPillTextActive: { color: COLORS.textPrimary },
+  dayPillTextActive: { color: EDITORIAL.bronze },
   exHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   editBtn: {
     paddingHorizontal: 8,
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   editBtnText: { fontSize: 10, fontWeight: '700', color: COLORS.accentTeal },
   editModalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(6, 9, 12, 0.85)',
+    backgroundColor: EDITORIAL.modalBackdrop,
     justifyContent: 'center',
     padding: SPACING.md,
   },

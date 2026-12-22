@@ -1,12 +1,35 @@
 import React from 'react';
+import { Text, Pressable } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
+const mockStoreMap = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async (key: string) => mockStoreMap.get(key) ?? null),
+    setItem: jest.fn(async (key: string, val: string) => {
+      mockStoreMap.set(key, val);
+    }),
+    removeItem: jest.fn(async (key: string) => {
+      mockStoreMap.delete(key);
+    }),
+    multiRemove: jest.fn(async (keys: string[]) => {
+      keys.forEach((k) => mockStoreMap.delete(k));
+    }),
+  },
+}));
+
+import * as apiClient from '../api/client';
 import { FeedbackModal } from '../components/FeedbackModal';
 import { buildCustomDayPlanFromProfile } from '../data/seedPlan';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { TodayPlanScreen } from '../screens/TodayPlanScreen';
 import * as storeModule from '../store/workoutStore';
 import { UserOnboardingInput } from '../types/workout';
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 jest.mock('expo-speech', () => ({
   speak: jest.fn(),
@@ -34,6 +57,7 @@ describe('OnboardingScreen validation & fresh-start submission', () => {
       onboardingCompleted: false,
       userProfile: null,
       currentPlan: null,
+      editedPlansByDay: {},
       nextDayResult: null,
       lastFeedback: null,
       history: storeModule.EMPTY_HISTORY,
@@ -57,6 +81,8 @@ describe('OnboardingScreen validation & fresh-start submission', () => {
 
     const screen = render(<OnboardingScreen />);
 
+    expect(screen.getByText('Configure Your Full-Body Routine')).toBeTruthy();
+
     // Submitting blank form must show explicit duration error
     fireEvent.press(screen.getByText('Create Custom Baseline Plan'));
     expect(
@@ -64,14 +90,14 @@ describe('OnboardingScreen validation & fresh-start submission', () => {
     ).toBeTruthy();
     expect(completeOnboarding).not.toHaveBeenCalled();
 
-    // Fill user inputs cleanly
+    // Fill user inputs cleanly with Full-Body Conditioning goal
     fireEvent.changeText(screen.getByPlaceholderText('e.g. 35'), '35');
     fireEvent.changeText(screen.getByPlaceholderText('e.g. 5'), '4');
     fireEvent.changeText(
       screen.getByPlaceholderText('e.g. 12:30 PM Pre-Bath / Pre-Lunch'),
       '12:30 PM Pre-Bath / Pre-Lunch'
     );
-    fireEvent.press(screen.getByText('Posture Alignment'));
+    fireEvent.press(screen.getByText('Full-Body Conditioning'));
     fireEvent.changeText(screen.getByPlaceholderText('e.g. 2.0m x 1.5m'), '2.0m x 1.5m');
     fireEvent.changeText(
       screen.getByPlaceholderText('e.g. None (Floor Mat Only)'),
@@ -86,6 +112,8 @@ describe('OnboardingScreen validation & fresh-start submission', () => {
           target_duration_minutes: 35,
           days_per_week: 4,
           cold_temp_threshold_c: 18,
+          focus_mode: 'full_body',
+          goals: ['Full-Body Conditioning'],
           use_seed_template: false,
         })
       );
@@ -154,6 +182,7 @@ describe('TodayPlanScreen multi-day switching, exercise editing, reset & queue f
       onboardingCompleted: true,
       userProfile: SAMPLE_PROFILE,
       currentPlan: plan,
+      editedPlansByDay: {},
       nextDayResult: null,
       lastFeedback: null,
       history: storeModule.EMPTY_HISTORY,
@@ -221,5 +250,99 @@ describe('TodayPlanScreen multi-day switching, exercise editing, reset & queue f
     // Reset / Start Fresh
     fireEvent.press(screen.getByText('Reset / Start Fresh'));
     expect(resetWorkspace).toHaveBeenCalled();
+  });
+});
+
+describe('WorkoutProvider local edit persistence across reload and sync', () => {
+  test('preserves updateExerciseInPlan edits across refreshFromServer and provider remount', async () => {
+    mockStoreMap.clear();
+    const initialPlan = buildCustomDayPlanFromProfile({
+      ...SAMPLE_PROFILE,
+      use_seed_template: true,
+      api_base_url: 'http://localhost:8000',
+    });
+    jest.spyOn(apiClient, 'checkApiHealth').mockResolvedValue(true);
+    jest.spyOn(apiClient, 'getApiBaseUrl').mockReturnValue('http://localhost:8000');
+    jest.spyOn(apiClient, 'fetchSeedDayFromApi').mockResolvedValue(initialPlan);
+    jest.spyOn(apiClient, 'fetchSessionHistoryFromApi').mockResolvedValue(
+      storeModule.EMPTY_HISTORY
+    );
+
+    mockStoreMap.set(
+      storeModule.STORAGE_KEY,
+      JSON.stringify({
+        onboardingCompleted: true,
+        userProfile: {
+          ...SAMPLE_PROFILE,
+          use_seed_template: true,
+          api_base_url: 'http://localhost:8000',
+        },
+        currentPlan: initialPlan,
+        editedPlansByDay: {},
+        nextDayResult: null,
+        lastFeedback: null,
+        history: storeModule.EMPTY_HISTORY,
+        offlineMode: false,
+      })
+    );
+
+    const Harness: React.FC = () => {
+      const store = storeModule.useWorkoutStore();
+      if (!store.hydrated || !store.currentPlan) return <Text>Loading</Text>;
+      const ex = store.currentPlan.main_workout.exercises[0];
+      return (
+        <>
+          <Text>{ex.name}</Text>
+          <Pressable
+            onPress={() =>
+              store.updateExerciseInPlan('main', ex.exercise_id, {
+                name: 'Edited Deep Squat Hold',
+                duration_sec: 150,
+                reps: 12,
+              })
+            }
+          >
+            <Text>ApplyLocalEdit</Text>
+          </Pressable>
+          <Pressable onPress={() => store.refreshFromServer(1)}>
+            <Text>SyncNow</Text>
+          </Pressable>
+        </>
+      );
+    };
+
+    const firstRender = render(
+      <storeModule.WorkoutProvider>
+        <Harness />
+      </storeModule.WorkoutProvider>
+    );
+
+    await waitFor(() =>
+      expect(firstRender.getByText('Tempo Squat & Glute Bridge Combo')).toBeTruthy()
+    );
+
+    fireEvent.press(firstRender.getByText('ApplyLocalEdit'));
+    await waitFor(() =>
+      expect(firstRender.getByText('Edited Deep Squat Hold')).toBeTruthy()
+    );
+
+    // Syncing Day 1 from server must NOT overwrite local edited plan
+    fireEvent.press(firstRender.getByText('SyncNow'));
+    await waitFor(() =>
+      expect(apiClient.fetchSessionHistoryFromApi).toHaveBeenCalled()
+    );
+    expect(firstRender.getByText('Edited Deep Squat Hold')).toBeTruthy();
+
+    firstRender.unmount();
+
+    // Remounting WorkoutProvider simulates app reload from AsyncStorage
+    const secondRender = render(
+      <storeModule.WorkoutProvider>
+        <Harness />
+      </storeModule.WorkoutProvider>
+    );
+    await waitFor(() =>
+      expect(secondRender.getByText('Edited Deep Squat Hold')).toBeTruthy()
+    );
   });
 });

@@ -4,8 +4,8 @@
     "slug": "matteposture",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0F12",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4EFE8",
     "plugins": [
       [
         "expo-camera",

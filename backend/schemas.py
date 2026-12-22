@@ -26,6 +26,9 @@ DiffBadgeLabel = Literal[
     "Warm-Up Extended",
 ]
 
+FocusMode = Literal["full_body", "mobility", "posture"]
+BodySplit = Literal["lower_body", "upper_body", "core", "warmup", "cooldown"]
+
 
 class MissedExerciseInput(BaseModel):
     exercise_id: str = Field(..., min_length=1, max_length=80)
@@ -72,6 +75,7 @@ class ExerciseItem(BaseModel):
     impact: Literal["zero_impact", "low_impact"] = "zero_impact"
     floor_footprint: str = ""
     target_region: str = "full_body"
+    body_split: BodySplit | None = None
     pose_view_mode: Literal["side", "front"] = "side"
     steps: GuidedStepCards
     diff_badge: DiffBadgeLabel | None = None
@@ -124,6 +128,7 @@ class DayPlan(BaseModel):
     day_number: int = Field(..., ge=1, le=7)
     title: str
     focus: str
+    focus_mode: FocusMode = "full_body"
     schedule_window: str = ""
     floor_space_footprint: str = ""
     zero_equipment: Literal[True] = True
@@ -163,6 +168,7 @@ class DiffSummary(BaseModel):
 class NextDayPlanRequest(BaseModel):
     session_id: str | None = None
     target_day_number: int | None = Field(default=None, ge=1, le=7)
+    focus_mode: FocusMode | None = None
     feedback: SessionFeedbackInput | None = None
     latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
     longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
@@ -245,6 +251,7 @@ class UserProfileInput(BaseModel):
     equipment: str = Field(..., min_length=1, max_length=120)
     cold_temp_threshold_c: float = Field(default=16.0, ge=-10.0, le=30.0)
     llm_provider: Literal["auto", "gemini", "groq", "none"] = "none"
+    focus_mode: FocusMode = "full_body"
     use_seed_template: bool = False
     seed_day_number: int = Field(default=1, ge=1, le=7)
 
@@ -259,6 +266,7 @@ class UserProfileResponse(BaseModel):
     equipment: str
     cold_temp_threshold_c: float
     llm_provider: Literal["auto", "gemini", "groq", "none"]
+    focus_mode: FocusMode = "full_body"
     template_applied: bool
     active_plan: DayPlan | None = None
     created_at: str
@@ -271,6 +279,7 @@ class ProfileStatusResponse(BaseModel):
 
 class TemplateApplyRequest(BaseModel):
     day_number: int = Field(default=1, ge=1, le=7)
+    focus_mode: FocusMode | None = None
 
 
 class ResetResponse(BaseModel):

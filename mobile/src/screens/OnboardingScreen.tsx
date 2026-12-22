@@ -14,21 +14,22 @@ import { EDITORIAL, RADII, SPACING } from '../theme/tokens';
 import { LlmProviderChoice } from '../types/workout';
 
 const GOAL_OPTIONS: { label: string; glyph: string }[] = [
-  { label: 'Posture Alignment', glyph: '↕' },
+  { label: 'Full-Body Conditioning', glyph: '◈' },
+  { label: 'Low-Impact Stamina', glyph: '∿' },
   { label: 'Winter Mobility', glyph: '☀' },
   { label: 'Hip Decompression', glyph: '⌒' },
-  { label: 'Low-Impact Stamina', glyph: '∿' },
   { label: 'Upper Back Relief', glyph: '◠' },
+  { label: 'Posture Alignment', glyph: '↕' },
 ];
 
 const TEMPLATE_PREVIEW_DAYS = [
-  { day: 'D1', focus: 'Thoracic' },
-  { day: 'D2', focus: 'Hips' },
-  { day: 'D3', focus: 'Shoulders' },
-  { day: 'D4', focus: 'Mobility' },
-  { day: 'D5', focus: 'Balance' },
-  { day: 'D6', focus: 'Posture' },
-  { day: 'D7', focus: 'Reset' },
+  { day: 'D1', focus: 'Full Body' },
+  { day: 'D2', focus: 'Hip+Push' },
+  { day: 'D3', focus: 'Upper+Leg' },
+  { day: 'D4', focus: 'Condition' },
+  { day: 'D5', focus: 'Leg+Upper' },
+  { day: 'D6', focus: 'TotalFlow' },
+  { day: 'D7', focus: 'Recovery' },
 ];
 
 const LLM_OPTIONS: { value: LlmProviderChoice; label: string }[] = [
@@ -58,6 +59,7 @@ export const OnboardingScreen: React.FC = () => {
   const [apiUrl, setApiUrl] = useState('');
   const [llmProvider, setLlmProvider] = useState<LlmProviderChoice>('none');
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [photoFailed, setPhotoFailed] = useState<boolean>(false);
 
   const toggleGoal = (goal: string) => {
     setGoals((prev) =>
@@ -101,6 +103,12 @@ export const OnboardingScreen: React.FC = () => {
     }
 
     setValidationError(null);
+    const resolvedFocusMode = goals.includes('Full-Body Conditioning')
+      ? 'full_body'
+      : goals.every((g) => g.includes('Posture'))
+      ? 'posture'
+      : 'full_body';
+
     await completeOnboarding({
       target_duration_minutes: Math.round(parsedDuration),
       days_per_week: Math.round(parsedDays),
@@ -110,6 +118,7 @@ export const OnboardingScreen: React.FC = () => {
       equipment: equipment.trim(),
       cold_temp_threshold_c: parsedThreshold,
       llm_provider: llmProvider,
+      focus_mode: resolvedFocusMode,
       api_base_url: apiUrl.trim(),
       use_seed_template: useSeedTemplate,
       seed_day_number: 1,
@@ -143,13 +152,13 @@ export const OnboardingScreen: React.FC = () => {
         <View style={styles.heroRow}>
           <View style={styles.heroCopy}>
             <Text style={styles.kicker}>CALM MOVEMENT STUDIO</Text>
-            <Text style={styles.heroTitle}>Unhurried indoor posture practice.</Text>
+            <Text style={styles.heroTitle}>Configure Your Full-Body Routine</Text>
             <Text style={styles.heroSubtitle}>
-              Configure your room space, schedule window, and winter warm-up threshold from a clean slate.
+              Balanced lower-body, upper-body, core, and cooldown blocks in tight floor space—with optional posture form checks.
             </Text>
             <View style={styles.heroTags}>
               <View style={styles.metaTag}>
-                <Text style={styles.metaTagText}>Zero Equipment</Text>
+                <Text style={styles.metaTagText}>Full-Body · No Gear</Text>
               </View>
               <View style={styles.metaTag}>
                 <Text style={styles.metaTagText}>Zero Impact</Text>
@@ -157,15 +166,22 @@ export const OnboardingScreen: React.FC = () => {
             </View>
           </View>
           <View style={styles.heroPhotoFrame}>
-            <Image
-              source={{
-                uri: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=600&q=80',
-              }}
-              style={styles.heroPhoto}
-              resizeMode="cover"
-            />
+            {!photoFailed ? (
+              <Image
+                source={{
+                  uri: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=600&q=80',
+                }}
+                style={styles.heroPhoto}
+                resizeMode="cover"
+                onError={() => setPhotoFailed(true)}
+              />
+            ) : (
+              <View style={styles.heroFallback}>
+                <Text style={styles.heroFallbackText}>Warm Indoor Space</Text>
+              </View>
+            )}
             <View style={styles.heroCaptionBar}>
-              <Text style={styles.heroCaption}>Floor Mat · Calm Tempo</Text>
+              <Text style={styles.heroCaption}>Full-Body · Calm Tempo</Text>
             </View>
           </View>
         </View>
@@ -327,7 +343,7 @@ export const OnboardingScreen: React.FC = () => {
 
         <View style={styles.templatePreviewBox}>
           <View style={styles.templateHeader}>
-            <Text style={styles.templateLabel}>OPTIONAL 7-DAY TEMPLATE PREVIEW</Text>
+            <Text style={styles.templateLabel}>OPTIONAL 7-DAY FULL-BODY TEMPLATE</Text>
             <Text style={styles.templateMeta}>Zero Impact</Text>
           </View>
           <View style={styles.templateStrip}>
@@ -345,7 +361,7 @@ export const OnboardingScreen: React.FC = () => {
             disabled={loading}
             style={styles.secondaryBtn}
           >
-            <Text style={styles.secondaryText}>Apply Optional 7-Day Posture Template</Text>
+            <Text style={styles.secondaryText}>Apply Optional 7-Day Full-Body Template</Text>
           </Pressable>
         </View>
       </View>
@@ -453,6 +469,19 @@ const styles = StyleSheet.create({
     backgroundColor: EDITORIAL.recessed,
   },
   heroPhoto: { width: '100%', height: '100%' },
+  heroFallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: EDITORIAL.recessed,
+    padding: 8,
+  },
+  heroFallbackText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: EDITORIAL.inkSecondary,
+    textAlign: 'center',
+  },
   heroCaptionBar: {
     position: 'absolute',
     left: 6,

@@ -203,7 +203,7 @@ const OPTIONAL_TEMPLATE_DAY_1: DayPlan = {
     ],
     total_duration_sec: 300,
     bath_recovery_note:
-      '12:30 PM protocol: cool down 4 minutes, take a warm bath/shower around 1:05 PM, then eat lunch.',
+      'Cool down 4 minutes and follow your post-workout recovery routine.',
   },
   total_duration_sec: 1890,
   total_duration_minutes: 31.5,
@@ -436,18 +436,25 @@ export function buildOptionalTemplateDay(
 ): DayPlan {
   const normalizedDay = ((dayNumber - 1) % 7) + 1;
   const plan: DayPlan = JSON.parse(JSON.stringify(OPTIONAL_TEMPLATE_DAY_1));
+  const focusMode = profile.focus_mode ?? 'full_body';
   plan.day_number = normalizedDay;
+  plan.focus_mode = focusMode;
   if (normalizedDay > 1) {
     plan.title = `Day ${normalizedDay} · ${OPTIONAL_TEMPLATE_DAY_1.title}`;
   }
   plan.schedule_window = profile.preferred_time_window;
   plan.floor_space_footprint = profile.floor_space_footprint;
-  const stamp = (items: ExerciseItem[]) =>
-    items.map((ex) => ({ ...ex, floor_footprint: profile.floor_space_footprint }));
-  plan.warmup_block.exercises = stamp(plan.warmup_block.exercises);
+  const stamp = (items: ExerciseItem[], fallbackSplit?: ExerciseItem['body_split']) =>
+    items.map((ex) => ({
+      ...ex,
+      floor_footprint: profile.floor_space_footprint,
+      body_split: ex.body_split ?? fallbackSplit ?? (ex.target_region === 'shoulders' ? 'upper_body' : ex.target_region === 'lower_back' ? 'core' : 'lower_body'),
+    }));
+  plan.warmup_block.exercises = stamp(plan.warmup_block.exercises, 'warmup');
   plan.main_workout.exercises = stamp(plan.main_workout.exercises);
   plan.post_workout_block.decompression_exercises = stamp(
-    plan.post_workout_block.decompression_exercises
+    plan.post_workout_block.decompression_exercises,
+    'cooldown'
   );
   plan.post_workout_block.bath_recovery_note = `${profile.preferred_time_window}: cool down 4m and follow your recovery routine.`;
   return plan;
@@ -464,18 +471,22 @@ export function buildCustomDayPlanFromProfile(
   profile: UserOnboardingInput,
   dayNumber: number = 1
 ): DayPlan {
+  const focusMode = profile.focus_mode ?? 'full_body';
   const targetSec = Math.max(600, Math.min(2400, profile.target_duration_minutes * 60));
   const decompExercises: ExerciseItem[] = JSON.parse(
     JSON.stringify(OPTIONAL_TEMPLATE_DAY_1.post_workout_block.decompression_exercises)
-  ).map((ex: ExerciseItem) => ({ ...ex, floor_footprint: profile.floor_space_footprint }));
+  ).map((ex: ExerciseItem) => ({
+    ...ex,
+    floor_footprint: profile.floor_space_footprint,
+    body_split: 'cooldown' as const,
+  }));
   const decompSec = decompExercises.reduce((s, e) => s + e.duration_sec, 0);
-  const warmupDuration = 240;
-  const remaining = Math.max(300, targetSec - warmupDuration - decompSec);
-  const perMain = Math.max(180, Math.min(600, Math.floor(remaining / 2)));
+  const warmupDuration = profile.target_duration_minutes <= 25 ? 180 : 240;
+  const remaining = Math.max(270, targetSec - warmupDuration - decompSec);
 
   const warmupEx: ExerciseItem = {
-    exercise_id: 'custom-wu-spine-primer',
-    name: 'Controlled Spinal & Joint Primer',
+    exercise_id: 'custom-wu-joint-primer',
+    name: 'Controlled Full-Body Joint Primer',
     block: 'warmup',
     duration_sec: warmupDuration,
     reps: 8,
@@ -483,60 +494,132 @@ export function buildCustomDayPlanFromProfile(
     impact: 'zero_impact',
     floor_footprint: profile.floor_space_footprint,
     target_region: 'lower_back',
+    body_split: 'warmup',
     pose_view_mode: 'side',
     steps: {
       setup: `Center yourself inside your ${profile.floor_space_footprint} space.`,
-      execution: 'Move calmly through gentle thoracic & pelvic articulation.',
+      execution: 'Move calmly through shoulder circles, hip hinges, and spinal articulation.',
       breathing_cue: '4-second nasal inhale; 5-second slow exhale.',
       common_mistake: 'Rushing range of motion before joints warm up.',
     },
   };
 
-  const mainExercises: ExerciseItem[] = [
-    {
-      exercise_id: 'custom-main-posture-bridge',
-      name: 'Paused Floor Glute & Pelvic Brace',
-      block: 'main',
-      duration_sec: perMain,
-      reps: 10,
-      sets: 3,
-      impact: 'zero_impact',
-      floor_footprint: profile.floor_space_footprint,
-      target_region: 'hip_girdle',
-      pose_view_mode: 'side',
-      steps: {
-        setup: `Lie supine inside ${profile.floor_space_footprint} with knees bent.`,
-        execution: 'Lift hips smoothly, hold 3 seconds at top, lower slowly.',
-        breathing_cue: 'Exhale on lift; inhale on controlled descent.',
-        common_mistake: 'Arching the lower back instead of engaging glutes.',
+  let mainExercises: ExerciseItem[];
+  if (focusMode === 'full_body') {
+    const perMain = Math.max(90, Math.min(480, Math.floor(remaining / 3 / 10) * 10));
+    mainExercises = [
+      {
+        exercise_id: 'custom-main-lower-squat-bridge',
+        name: 'Tempo Squat & Glute Bridge Combo',
+        block: 'main',
+        duration_sec: perMain,
+        reps: 10,
+        sets: 3,
+        impact: 'zero_impact',
+        floor_footprint: profile.floor_space_footprint,
+        target_region: 'hip_girdle',
+        body_split: 'lower_body',
+        pose_view_mode: 'side',
+        steps: {
+          setup: `Stand or lie supine inside ${profile.floor_space_footprint}.`,
+          execution: 'Perform controlled squats or glute bridges with a 2-second top pause.',
+          breathing_cue: 'Exhale on effort; inhale on controlled lowering.',
+          common_mistake: 'Rushing depth or flaring lower ribs.',
+        },
       },
-    },
-    {
-      exercise_id: 'custom-main-thoracic-reach',
-      name: 'Tabletop Reach & Core Hold',
-      block: 'main',
-      duration_sec: perMain,
-      reps: 10,
-      sets: 3,
-      impact: 'zero_impact',
-      floor_footprint: profile.floor_space_footprint,
-      target_region: 'shoulders',
-      pose_view_mode: 'front',
-      steps: {
-        setup: 'Come to hands and knees with steady core brace.',
-        execution: 'Extend opposite arm and leg cleanly; pause 2 seconds.',
-        breathing_cue: 'Exhale as limbs reach; inhale returning.',
-        common_mistake: 'Shifting hips sideways.',
+      {
+        exercise_id: 'custom-main-upper-push-reach',
+        name: 'Knee-Down Tempo Push-Up & Floor Angel',
+        block: 'main',
+        duration_sec: perMain,
+        reps: 8,
+        sets: 3,
+        impact: 'zero_impact',
+        floor_footprint: profile.floor_space_footprint,
+        target_region: 'shoulders',
+        body_split: 'upper_body',
+        pose_view_mode: 'front',
+        steps: {
+          setup: 'Place hands shoulder-width in knee plank inside mat perimeter.',
+          execution: 'Lower chest for 3 seconds, press smoothly without shrugging shoulders.',
+          breathing_cue: 'Inhale on descent; exhale pressing up.',
+          common_mistake: 'Elbows flaring out or head dropping forward.',
+        },
       },
-    },
-  ];
+      {
+        exercise_id: 'custom-main-core-bird-dog',
+        name: 'Controlled Bird-Dog Core Hold',
+        block: 'main',
+        duration_sec: perMain,
+        reps: 10,
+        sets: 3,
+        impact: 'zero_impact',
+        floor_footprint: profile.floor_space_footprint,
+        target_region: 'lower_back',
+        body_split: 'core',
+        pose_view_mode: 'side',
+        steps: {
+          setup: 'Start in a square tabletop position with core lightly braced.',
+          execution: 'Extend opposite arm and leg cleanly; hold 2 seconds without hip shift.',
+          breathing_cue: 'Exhale as limbs reach; inhale returning.',
+          common_mistake: 'Twisting the pelvis toward the ceiling.',
+        },
+      },
+    ];
+  } else {
+    const perMain = Math.max(120, Math.min(600, Math.floor(remaining / 2 / 10) * 10));
+    mainExercises = [
+      {
+        exercise_id: 'custom-main-posture-bridge',
+        name: 'Paused Floor Glute & Pelvic Brace',
+        block: 'main',
+        duration_sec: perMain,
+        reps: 10,
+        sets: 3,
+        impact: 'zero_impact',
+        floor_footprint: profile.floor_space_footprint,
+        target_region: 'hip_girdle',
+        body_split: 'lower_body',
+        pose_view_mode: 'side',
+        steps: {
+          setup: `Lie supine inside ${profile.floor_space_footprint} with knees bent.`,
+          execution: 'Lift hips smoothly, hold 3 seconds at top, lower slowly.',
+          breathing_cue: 'Exhale on lift; inhale on controlled descent.',
+          common_mistake: 'Arching the lower back instead of engaging glutes.',
+        },
+      },
+      {
+        exercise_id: 'custom-main-thoracic-reach',
+        name: 'Tabletop Reach & Core Hold',
+        block: 'main',
+        duration_sec: perMain,
+        reps: 10,
+        sets: 3,
+        impact: 'zero_impact',
+        floor_footprint: profile.floor_space_footprint,
+        target_region: 'shoulders',
+        body_split: 'core',
+        pose_view_mode: 'front',
+        steps: {
+          setup: 'Come to hands and knees with steady core brace.',
+          execution: 'Extend opposite arm and leg cleanly; pause 2 seconds.',
+          breathing_cue: 'Exhale as limbs reach; inhale returning.',
+          common_mistake: 'Shifting hips sideways.',
+        },
+      },
+    ];
+  }
 
   const mainSec = mainExercises.reduce((s, e) => s + e.duration_sec, 0);
   const totalSec = warmupDuration + mainSec + decompSec;
   return {
     day_number: ((dayNumber - 1) % 7) + 1,
-    title: `Day ${((dayNumber - 1) % 7) + 1} · Custom Baseline (${profile.preferred_time_window})`,
-    focus: `Goals: ${profile.goals.join(', ')} · Equipment: ${profile.equipment}`,
+    title:
+      focusMode === 'full_body'
+        ? `Day ${((dayNumber - 1) % 7) + 1} · Full-Body Baseline (${profile.preferred_time_window})`
+        : `Day ${((dayNumber - 1) % 7) + 1} · Custom Baseline (${profile.preferred_time_window})`,
+    focus: `Goals (${focusMode}): ${profile.goals.join(', ')} · Equipment: ${profile.equipment}`,
+    focus_mode: focusMode,
     schedule_window: profile.preferred_time_window,
     floor_space_footprint: profile.floor_space_footprint,
     zero_equipment: true,
@@ -551,13 +634,13 @@ export function buildCustomDayPlanFromProfile(
       total_duration_sec: warmupDuration,
     },
     main_workout: {
-      title: 'Custom Main Block',
+      title: focusMode === 'full_body' ? 'Full-Body Main Block' : 'Custom Main Block',
       carried_forward_count: 0,
       exercises: mainExercises,
       total_duration_sec: mainSec,
     },
     post_workout_block: {
-      title: 'Post-Workout Recovery & Decompression',
+      title: 'Cooldown, Recovery & Decompression',
       mandatory: true,
       swapped_for_flags: [],
       diff_badge: null,
@@ -570,6 +653,63 @@ export function buildCustomDayPlanFromProfile(
     total_duration_sec: totalSec,
     total_duration_minutes: Number((totalSec / 60).toFixed(1)),
   };
+}
+
+function selectTargetedReliefOffline(
+  flags: MuscleFlag[],
+  staminaRpe: number,
+  hadTooStiff: boolean,
+  footprint: string
+): { items: ExerciseItem[]; appliedFlags: MuscleFlag[] } {
+  const uniqueFlags: MuscleFlag[] = Array.from(new Set(flags));
+  const stamp = (ex: ExerciseItem): ExerciseItem => ({
+    ...ex,
+    floor_footprint: footprint,
+    body_split: 'cooldown',
+  });
+
+  if (uniqueFlags.length === 0) {
+    if (staminaRpe >= 4 || hadTooStiff) {
+      const fallback = (JSON.parse(JSON.stringify(RELIEF_TEMPLATES.lower_back)) as ExerciseItem[]).map(
+        (ex) => ({
+          ...stamp(ex),
+          diff_note: 'Injected winter recovery relief due to high RPE/stiffness.',
+        })
+      );
+      return { items: fallback, appliedFlags: [] };
+    }
+    return { items: [], appliedFlags: [] };
+  }
+
+  if (uniqueFlags.length === 1) {
+    const items = (JSON.parse(JSON.stringify(RELIEF_TEMPLATES[uniqueFlags[0]])) as ExerciseItem[]).map(stamp);
+    return { items, appliedFlags: uniqueFlags };
+  }
+
+  // Multi-flag blend strictly capped in the 300-420s (5-7 min) budget, mirroring Python backend
+  const selected: ExerciseItem[] = [];
+  for (const flag of uniqueFlags.slice(0, 3)) {
+    const pool = (JSON.parse(JSON.stringify(RELIEF_TEMPLATES[flag])) as ExerciseItem[]).map(stamp);
+    selected.push(pool[0]);
+    if (uniqueFlags.length === 2 && pool[1]) {
+      selected.push(pool[1]);
+    }
+  }
+
+  const total = selected.reduce((s, item) => s + item.duration_sec, 0);
+  if (total > 420) {
+    const perItem = Math.max(60, Math.round(390 / selected.length / 10) * 10);
+    selected.forEach((item) => {
+      item.duration_sec = perItem;
+    });
+  } else if (total < 300) {
+    const perItem = Math.max(90, Math.round(330 / selected.length / 10) * 10);
+    selected.forEach((item) => {
+      item.duration_sec = perItem;
+    });
+  }
+
+  return { items: selected, appliedFlags: uniqueFlags };
 }
 
 /**
@@ -667,22 +807,21 @@ export function buildOfflineNextDayMutation(
   mutated.main_workout.exercises = [...carriedItems, ...remainingMain];
   mutated.main_workout.carried_forward_count = carriedItems.length;
 
-  const primaryFlag = feedback.post_muscle_flags[0];
-  const reliefItems = primaryFlag
-    ? JSON.parse(JSON.stringify(RELIEF_TEMPLATES[primaryFlag]))
-    : [];
+  const { items: reliefItems, appliedFlags } = selectTargetedReliefOffline(
+    feedback.post_muscle_flags,
+    feedback.stamina_rpe,
+    hadTooStiff,
+    footprint
+  );
   const reliefSec = reliefItems.reduce((s: number, e: ExerciseItem) => s + e.duration_sec, 0);
   const decompSec = mutated.post_workout_block.decompression_exercises.reduce(
     (s, e) => s + e.duration_sec,
     0
   );
 
-  mutated.post_workout_block.targeted_relief_exercises = reliefItems.map((ex: ExerciseItem) => ({
-    ...ex,
-    floor_footprint: footprint,
-  }));
+  mutated.post_workout_block.targeted_relief_exercises = reliefItems;
   mutated.post_workout_block.targeted_relief_duration_sec = reliefSec;
-  mutated.post_workout_block.swapped_for_flags = feedback.post_muscle_flags;
+  mutated.post_workout_block.swapped_for_flags = appliedFlags;
   mutated.post_workout_block.diff_badge = reliefItems.length > 0 ? 'Post-Workout Swapped' : null;
   mutated.post_workout_block.total_duration_sec = reliefSec + decompSec;
   mutated.post_workout_block.bath_recovery_note = feedback.bath_taken

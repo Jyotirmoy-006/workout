@@ -124,6 +124,7 @@ def create_app() -> FastAPI:
             equipment=row.equipment,
             cold_temp_threshold_c=row.cold_temp_threshold_c,
             llm_provider=row.llm_provider,  # type: ignore[arg-type]
+            focus_mode=row.focus_mode,  # type: ignore[arg-type]
             template_applied=row.template_applied,
             active_plan=active_plan,
             created_at=row.created_at.isoformat(),
@@ -138,11 +139,18 @@ def create_app() -> FastAPI:
 
     @app.post("/profile/setup", response_model=ProfileStatusResponse)
     def setup_profile(payload: UserProfileInput, db: Session = Depends(get_db)):
+        resolved_focus = (
+            "full_body"
+            if "Full-Body Conditioning" in payload.goals
+            else payload.focus_mode
+        )
         if payload.use_seed_template:
             active_plan = get_seed_day_plan(
                 payload.seed_day_number,
                 schedule_window=payload.preferred_time_window,
                 floor_space_footprint=payload.floor_space_footprint,
+                focus_mode=resolved_focus,
+                max_minutes=payload.target_duration_minutes,
             )
         else:
             active_plan = build_custom_baseline_plan(
@@ -151,6 +159,7 @@ def create_app() -> FastAPI:
                 schedule_window=payload.preferred_time_window,
                 floor_space_footprint=payload.floor_space_footprint,
                 goals=payload.goals,
+                focus_mode=resolved_focus,
             )
 
         existing = db.get(UserProfileRecord, "active")
@@ -165,6 +174,7 @@ def create_app() -> FastAPI:
                 equipment=payload.equipment,
                 cold_temp_threshold_c=payload.cold_temp_threshold_c,
                 llm_provider=payload.llm_provider,
+                focus_mode=resolved_focus,
                 template_applied=payload.use_seed_template,
                 active_plan_json=active_plan.model_dump(mode="json"),
             )
@@ -178,6 +188,7 @@ def create_app() -> FastAPI:
             existing.equipment = payload.equipment
             existing.cold_temp_threshold_c = payload.cold_temp_threshold_c
             existing.llm_provider = payload.llm_provider
+            existing.focus_mode = resolved_focus
             existing.template_applied = payload.use_seed_template
             existing.active_plan_json = active_plan.model_dump(mode="json")
 
@@ -193,10 +204,13 @@ def create_app() -> FastAPI:
                 status_code=400,
                 detail="Complete Fresh Setup (/profile/setup) before applying the optional template.",
             )
+        resolved_focus = req.focus_mode or profile.focus_mode or "full_body"
         plan = get_seed_day_plan(
             req.day_number,
             schedule_window=profile.preferred_time_window,
             floor_space_footprint=profile.floor_space_footprint,
+            focus_mode=resolved_focus,  # type: ignore[arg-type]
+            max_minutes=profile.target_duration_minutes,
         )
         profile.template_applied = True
         profile.active_plan_json = plan.model_dump(mode="json")
@@ -515,6 +529,10 @@ def create_app() -> FastAPI:
             cold_threshold_override_c=profile.cold_temp_threshold_c if profile else None,
         )
 
+        resolved_focus = (
+            req.focus_mode
+            or (profile.focus_mode if profile else "full_body")
+        )
         baseline, mutated, badges, summary = mutate_next_day_plan(
             target_day_number=resolved_day,
             feedback=feedback,
@@ -522,6 +540,7 @@ def create_app() -> FastAPI:
             schedule_window=profile.preferred_time_window if profile else None,
             floor_space_footprint=profile.floor_space_footprint if profile else None,
             max_minutes=profile.target_duration_minutes if profile else None,
+            focus_mode=resolved_focus,  # type: ignore[arg-type]
         )
 
         mutation_source, llm_patch = await refine_plan_with_free_llm(
