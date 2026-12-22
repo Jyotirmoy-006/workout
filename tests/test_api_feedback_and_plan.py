@@ -2,6 +2,10 @@
 
 
 def test_health_and_seed_endpoints(client):
+    root = client.get("/")
+    assert root.status_code == 200
+    assert root.json()["status"] == "ok"
+
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"

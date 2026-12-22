@@ -70,6 +70,16 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.get("/")
+    def root_index():
+        return {
+            "service": settings.app_name,
+            "status": "ok",
+            "docs": "/docs",
+            "health": "/health",
+            "profile": "/profile",
+        }
+
     @app.get("/health")
     def health_check():
         return {
